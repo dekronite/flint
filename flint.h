@@ -1,7 +1,6 @@
 #ifndef FLINT_H
 #define FLINT_H
 
-
 #define _DEFAULT_SOURCE
 #define _BSD_SOURCE
 #define _GNU_SOURCE
@@ -13,6 +12,7 @@
 #include <limits.h>
 #include <signal.h>
 #include <stdio.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
@@ -29,6 +29,14 @@
 #define FLINT_QUIT_TIMES 3
 #define CTRL_KEY(k) ((k) & 0x1f)
 
+#define FM_TOGGLE_KEY CTRL_KEY('e')
+#define FM_DEFAULT_WIDTH 28
+#define FM_MIN_WIDTH 14
+#define FM_MIN_EDITOR_COLS 20
+#define FM_RESIZE_STEP 2
+#define FM_HEADER_ROWS 2
+#define FM_HELP "Explorer: Enter open | arrows move/fold | +/- resize | h hidden | Esc back"
+
 
 enum editorKey {
     BACKSPACE = 127,
@@ -43,7 +51,6 @@ enum editorKey {
     PAGE_DOWN,
     MOUSE_EVENT
 };
-
 
 enum editorHighlight {
     HL_NORMAL = 0,
@@ -80,11 +87,58 @@ typedef struct erow {
     int hl_open_comment;
 } erow;
 
+struct fmEntry {
+    char *name;
+    char *path;
+    int depth;
+    int is_dir;
+    int expanded;
+};
+
+struct fmState {
+    int visible;
+    int focused;
+    int width;
+    int dragging;
+    int show_hidden;
+    char *root;
+    struct fmEntry *entries;
+    int count;
+    int cursor;
+    int scroll;
+    char *pending;
+};
+
+struct editorConfig {
+    int cx, cy;
+    int rx;
+    int rowoff;
+    int coloff;
+    int screenrows;
+    int screencols;
+    int numrows;
+    erow *row;
+    int dirty;
+    char *filename;
+    char statusmsg[80];
+    time_t statusmsg_time;
+    struct editorSyntax *syntax;
+    int termcols;
+    int xoff;
+    char *abspath;
+    struct fmState fm;
+    int mouse_b, mouse_x, mouse_y, mouse_press;
+    struct termios orig_termios;
+};
+
 struct abuf {
     char *b;
     int len;
 };
 
 #define ABUF_INIT {NULL, 0}
+
+extern struct editorConfig E;
+extern volatile sig_atomic_t winch_flag;
 
 #endif
