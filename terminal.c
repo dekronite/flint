@@ -112,3 +112,59 @@ int editorReadKey(void) {
 		return c;
 	}
 }
+
+int getCursorPosition(int *rows, int *cols) {
+	char buf[32];
+	unsigned int i = 0;
+
+	if (write(STDOUT_FILENO, "\x1b[6n", 4) != 4) return -1;
+
+	while (i < sizeof(buf) - 1) {
+		if (read(STDIN_FILENO, &buf[i], 1) != 1) break;
+		if (buf[i] == 'R') break;
+		i++;
+	}
+	buf[i] = '\0';
+
+	if (buf[0] != '\x1b' || buf[1] != '[') return -1;
+	if (sscanf(&buf[2], "%d;%d", rows, cols) != 2) return -1;
+
+	return 0;
+}
+
+int getWindowSize(int *rows, int *cols) {
+	struct winsize ws;
+
+	if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1 || ws.ws_col == 0) {
+		if (write(STDOUT_FILENO, "\x1b[999C\x1b[999B", 12) != 12) return -1;
+		return getCursorPosition(rows, cols);
+	} else {
+		*cols = ws.ws_col;
+		*rows = ws.ws_row;
+		return 0;
+	}
+}
+
+void handleSigwinch(int sig) {
+	(void)sig;
+	winch_flag = 1;
+}
+
+/* Works out how the terminal width is split between the sidebar and the
+ * text area. E.screencols is always the width available to the editor. */
+void editorUpdateLayout(void) {
+	if (E.fm.visible && E.termcols < FM_MIN_WIDTH + FM_MIN_EDITOR_COLS + 1) {
+		E.fm.visible = 0;
+		E.fm.focused = 0;
+		editorSetStatusMessage("Terminal too narrow for the explorer");
+	}
+
+	int maxw = E.termcols - FM_MIN_EDITOR_COLS - 1;
+	if (maxw < FM_MIN_WIDTH) maxw = FM_MIN_WIDTH;
+	if (E.fm.width > maxw) E.fm.width = maxw;
+	if (E.fm.width < FM_MIN_WIDTH) E.fm.width = FM_MIN_WIDTH;
+
+	E.xoff = E.fm.visible ? E.fm.width + 1 : 0;
+	E.screencols = E.termcols - E.xoff;
+	if (E.screencols < 1) E.screencols = 1;
+}
