@@ -168,3 +168,12 @@ void editorUpdateLayout(void) {
 	E.screencols = E.termcols - E.xoff;
 	if (E.screencols < 1) E.screencols = 1;
 }
+
+void editorHandleResize(void) {
+	struct winsize ws;
+	if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1 || ws.ws_col == 0) return;
+	E.screenrows = ws.ws_row - 2;
+	E.termcols = ws.ws_col;
+	editorUpdateLayout();
+	termWrite("\x1b[2J", 4);
+}
