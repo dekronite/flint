@@ -18,3 +18,50 @@ static char *editorRowsToString(int *buflen) {
 
 	return buf;
 }
+
+void editorClearBuffer(void) {
+	for (int j = 0; j < E.numrows; j++) editorFreeRow(&E.row[j]);
+	free(E.row);
+	E.row = NULL;
+	E.numrows = 0;
+	E.cx = E.cy = E.rx = 0;
+	E.rowoff = E.coloff = 0;
+	E.dirty = 0;
+}
+
+void editorUpdateAbsPath(void) {
+	free(E.abspath);
+	E.abspath = NULL;
+	if (E.filename) {
+		char buf[PATH_MAX];
+		if (realpath(E.filename, buf)) E.abspath = strdup(buf);
+	}
+}
+
+/* Returns 0 on success, -1 if the file couldn't be opened (the current
+ * buffer is left untouched in that case). */
+int editorOpen(char *filename) {
+	FILE *fp = fopen(filename, "r");
+	if (!fp) return -1;
+
+	editorClearBuffer();
+	free(E.filename);
+	E.filename = strdup(filename);
+	editorUpdateAbsPath();
+
+	editorSelectSyntaxHighlight();
+
+	char *line = NULL;
+	size_t linecap = 0;
+	ssize_t linelen;
+	while ((linelen = getline(&line, &linecap, fp)) != -1) {
+		while (linelen > 0 && (line[linelen - 1] == '\n' ||
+							   line[linelen - 1] == '\r'))
+			linelen--;
+		editorInsertRow(E.numrows, line, linelen);
+	}
+	free(line);
+	fclose(fp);
+	E.dirty = 0;
+	return 0;
+}
