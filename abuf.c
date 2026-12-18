@@ -9,3 +9,11 @@ void abAppend(struct abuf *ab, const char *s, int len) {
 	ab->len += len;
 }
 
+void abAppendStr(struct abuf *ab, const char *s) {
+	abAppend(ab, s, strlen(s));
+}
+
+void abFree(struct abuf *ab) {
+	free(ab->b);
+}
+
