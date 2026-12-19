@@ -77,3 +77,101 @@ void editorMoveCursor(int key) {
 		E.cx = rowlen;
 	}
 }
+
+void editorProcessKeypress(void) {
+	static int quit_times = FLINT_QUIT_TIMES;
+
+	int c = editorReadKey();
+
+	if (c == MOUSE_EVENT) {
+		fmHandleMouse();
+		return;
+	}
+
+	/* while the explorer has focus it gets every key except the globals */
+	if (E.fm.visible && E.fm.focused && c != CTRL_KEY('q') &&
+			c != CTRL_KEY('s') && c != FM_TOGGLE_KEY) {
+		fmProcessKey(c);
+		quit_times = FLINT_QUIT_TIMES;
+		return;
+	}
+
+	switch (c) {
+		case FM_TOGGLE_KEY:
+			fmToggle();
+			break;
+
+		case '\r':
+			editorInsertNewline();
+			break;
+
+		case CTRL_KEY('q'):
+			if (E.dirty && quit_times > 0) {
+				editorSetStatusMessage("WARNING!!! File has unsaved changes. "
+					"Press Ctrl-Q %d more times to quit.", quit_times);
+				quit_times--;
+				return;
+			}
+			termWrite("\x1b[2J", 4);
+			termWrite("\x1b[H", 3);
+			exit(0);
+			break;
+
+		case CTRL_KEY('s'):
+			editorSave();
+			break;
+
+		case HOME_KEY:
+			E.cx = 0;
+			break;
+
+		case END_KEY:
+			if (E.cy < E.numrows)
+				E.cx = E.row[E.cy].size;
+			break;
+
+		case CTRL_KEY('f'):
+			editorFind();
+			break;
+
+		case BACKSPACE:
+		case CTRL_KEY('h'):
+		case DEL_KEY:
+			if (c == DEL_KEY) editorMoveCursor(ARROW_RIGHT);
+			editorDelChar();
+			break;
+
+		case PAGE_UP:
+		case PAGE_DOWN:
+			{
+				if (c == PAGE_UP) {
+					E.cy = E.rowoff;
+				} else if (c == PAGE_DOWN) {
+					E.cy = E.rowoff + E.screenrows - 1;
+					if (E.cy > E.numrows) E.cy = E.numrows;
+				}
+
+				int times = E.screenrows;
+				while (times--)
+					editorMoveCursor(c == PAGE_UP ? ARROW_UP : ARROW_DOWN);
+			}
+			break;
+
+		case ARROW_UP:
+		case ARROW_DOWN:
+		case ARROW_LEFT:
+		case ARROW_RIGHT:
+			editorMoveCursor(c);
+			break;
+
+		case CTRL_KEY('l'):
+		case '\x1b':
+			break;
+
+		default:
+			editorInsertChar(c);
+			break;
+	}
+
+	quit_times = FLINT_QUIT_TIMES;
+}
