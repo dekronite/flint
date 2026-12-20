@@ -239,3 +239,88 @@ void fmGoParent(void) {
 	}
 	free(old);
 }
+
+/* Paths inside the current directory are shown relative to it. */
+static const char *fmDisplayPath(const char *path, char *cwd, size_t n) {
+	if (getcwd(cwd, n)) {
+		size_t l = strlen(cwd);
+		if (!strncmp(path, cwd, l) && path[l] == '/') return path + l + 1;
+	}
+	return path;
+}
+
+void fmOpenFile(int idx) {
+	struct fmEntry *e = &E.fm.entries[idx];
+
+	struct stat st;
+	if (stat(e->path, &st) == -1) {
+		editorSetStatusMessage("Can't open: %s", strerror(errno));
+		return;
+	}
+	if (!S_ISREG(st.st_mode)) {
+		editorSetStatusMessage("Not a regular file");
+		return;
+	}
+
+	if (E.abspath && !strcmp(E.abspath, e->path)) {
+		E.fm.focused = 0;
+		return;
+	}
+
+	if (E.dirty && (E.fm.pending == NULL || strcmp(E.fm.pending, e->path))) {
+		free(E.fm.pending);
+		E.fm.pending = strdup(e->path);
+		editorSetStatusMessage("Unsaved changes! Ctrl-S saves, Enter again discards them");
+		return;
+	}
+	free(E.fm.pending);
+	E.fm.pending = NULL;
+
+	char cwd[PATH_MAX];
+	char *target = (char *)fmDisplayPath(e->path, cwd, sizeof(cwd));
+	if (editorOpen(target) == -1) {
+		editorSetStatusMessage("Can't open: %s", strerror(errno));
+		return;
+	}
+	E.fm.focused = 0;
+	editorSetStatusMessage("Opened %.60s", E.filename);
+}
+
+void fmActivate(int idx) {
+	struct fmEntry *e = &E.fm.entries[idx];
+	if (e->is_dir) {
+		if (e->expanded) fmCollapse(idx);
+		else fmExpand(idx);
+	} else {
+		fmOpenFile(idx);
+	}
+}
+
+void fmResize(int delta) {
+	E.fm.width += delta;
+	editorUpdateLayout();
+}
+
+/* Ctrl-E: hidden -> show + focus, shown but unfocused -> focus,
+ * focused -> hide. */
+void fmToggle(void) {
+	free(E.fm.pending);
+	E.fm.pending = NULL;
+
+	if (E.fm.visible && E.fm.focused) {
+		E.fm.visible = 0;
+		E.fm.focused = 0;
+	} else if (E.fm.visible) {
+		E.fm.focused = 1;
+	} else {
+		E.fm.visible = 1;
+		E.fm.focused = 1;
+		fmReload();
+	}
+	editorUpdateLayout();
+
+	if (E.fm.visible && E.fm.focused) {
+		fmEnsureVisible();
+		editorSetStatusMessage(FM_HELP);
+	}
+}
