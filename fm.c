@@ -69,3 +69,54 @@ static int fmReadDir(const char *dir, int depth, struct fmEntry **out, int *outn
 	*outn = n;
 	return 0;
 }
+
+void fmClampScroll(void) {
+	int listrows = E.screenrows - FM_HEADER_ROWS;
+	if (listrows < 0) listrows = 0;
+	int maxscroll = E.fm.count - listrows;
+	if (maxscroll < 0) maxscroll = 0;
+	if (E.fm.scroll > maxscroll) E.fm.scroll = maxscroll;
+	if (E.fm.scroll < 0) E.fm.scroll = 0;
+}
+
+void fmEnsureVisible(void) {
+	if (E.fm.count == 0) {
+		E.fm.cursor = 0;
+	} else {
+		if (E.fm.cursor >= E.fm.count) E.fm.cursor = E.fm.count - 1;
+		if (E.fm.cursor < 0) E.fm.cursor = 0;
+	}
+
+	int listrows = E.screenrows - FM_HEADER_ROWS;
+	if (listrows < 1) return;
+	if (E.fm.cursor < E.fm.scroll) E.fm.scroll = E.fm.cursor;
+	if (E.fm.cursor >= E.fm.scroll + listrows)
+		E.fm.scroll = E.fm.cursor - listrows + 1;
+	fmClampScroll();
+}
+
+void fmExpand(int idx) {
+	struct fmEntry *e = &E.fm.entries[idx];
+	if (!e->is_dir || e->expanded) return;
+
+	struct fmEntry *kids;
+	int n;
+	if (fmReadDir(e->path, e->depth + 1, &kids, &n) == -1) return;
+
+	if (n > 0) {
+		struct fmEntry *ne = realloc(E.fm.entries,
+									 sizeof(struct fmEntry) * (E.fm.count + n));
+		if (!ne) {
+			fmFreeList(kids, n);
+			return;
+		}
+		E.fm.entries = ne;
+		memmove(&ne[idx + 1 + n], &ne[idx + 1],
+				sizeof(struct fmEntry) * (E.fm.count - idx - 1));
+		memcpy(&ne[idx + 1], kids, sizeof(struct fmEntry) * n);
+		E.fm.count += n;
+		e = &ne[idx];
+	}
+	e->expanded = 1;
+	free(kids);
+}
