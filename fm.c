@@ -120,3 +120,46 @@ void fmExpand(int idx) {
 	e->expanded = 1;
 	free(kids);
 }
+
+void fmCollapse(int idx) {
+	struct fmEntry *e = &E.fm.entries[idx];
+	if (!e->is_dir || !e->expanded) return;
+
+	int end = idx + 1;
+	while (end < E.fm.count && E.fm.entries[end].depth > e->depth) end++;
+	int removed = end - idx - 1;
+
+	for (int i = idx + 1; i < end; i++) {
+		free(E.fm.entries[i].name);
+		free(E.fm.entries[i].path);
+	}
+	memmove(&E.fm.entries[idx + 1], &E.fm.entries[end],
+			sizeof(struct fmEntry) * (E.fm.count - end));
+	E.fm.count -= removed;
+	e->expanded = 0;
+
+	if (E.fm.cursor >= end) E.fm.cursor -= removed;
+	else if (E.fm.cursor > idx) E.fm.cursor = idx;
+}
+
+/* Makes `path` the root of the tree. On failure nothing changes. */
+int fmSetRoot(const char *path) {
+	char resolved[PATH_MAX];
+	if (!realpath(path, resolved)) {
+		editorSetStatusMessage("Can't open %.50s: %s", path, strerror(errno));
+		return -1;
+	}
+
+	struct fmEntry *list;
+	int n;
+	if (fmReadDir(resolved, 0, &list, &n) == -1) return -1;
+
+	fmFreeAll();
+	free(E.fm.root);
+	E.fm.root = strdup(resolved);
+	E.fm.entries = list;
+	E.fm.count = n;
+	E.fm.cursor = 0;
+	E.fm.scroll = 0;
+	return 0;
+}
