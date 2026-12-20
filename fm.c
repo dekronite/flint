@@ -163,3 +163,79 @@ int fmSetRoot(const char *path) {
 	E.fm.scroll = 0;
 	return 0;
 }
+
+/* Re-reads the tree from disk, keeping expanded folders and the selection. */
+void fmReload(void) {
+	if (!E.fm.root) return;
+
+	char **open_dirs = NULL;
+	int nopen = 0;
+	for (int i = 0; i < E.fm.count; i++) {
+		if (E.fm.entries[i].is_dir && E.fm.entries[i].expanded) {
+			char **tmp = realloc(open_dirs, sizeof(char *) * (nopen + 1));
+			if (!tmp) break;
+			open_dirs = tmp;
+			open_dirs[nopen++] = strdup(E.fm.entries[i].path);
+		}
+	}
+	char *cursor_path = (E.fm.cursor < E.fm.count)
+		? strdup(E.fm.entries[E.fm.cursor].path) : NULL;
+	char *root = strdup(E.fm.root);
+	int scroll = E.fm.scroll;
+
+	if (fmSetRoot(root) == 0) {
+		for (int i = 0; i < E.fm.count; i++) {
+			if (!E.fm.entries[i].is_dir) continue;
+			for (int j = 0; j < nopen; j++) {
+				if (!strcmp(open_dirs[j], E.fm.entries[i].path)) {
+					fmExpand(i);
+					break;
+				}
+			}
+		}
+		if (cursor_path) {
+			for (int i = 0; i < E.fm.count; i++) {
+				if (!strcmp(E.fm.entries[i].path, cursor_path)) {
+					E.fm.cursor = i;
+					break;
+				}
+			}
+		}
+		E.fm.scroll = scroll;
+		fmEnsureVisible();
+	}
+
+	for (int j = 0; j < nopen; j++) free(open_dirs[j]);
+	free(open_dirs);
+	free(cursor_path);
+	free(root);
+}
+
+void fmGoParent(void) {
+	if (!E.fm.root || !strcmp(E.fm.root, "/")) {
+		editorSetStatusMessage("Already at the top");
+		return;
+	}
+
+	char *old = strdup(E.fm.root);
+	char parent[PATH_MAX];
+	char *slash = strrchr(old, '/');
+	if (!slash || slash == old) {
+		strcpy(parent, "/");
+	} else {
+		*slash = '\0';
+		snprintf(parent, sizeof(parent), "%s", old);
+		*slash = '/';
+	}
+
+	if (fmSetRoot(parent) == 0) {
+		for (int i = 0; i < E.fm.count; i++) {
+			if (!strcmp(E.fm.entries[i].path, old)) {
+				E.fm.cursor = i;
+				break;
+			}
+		}
+		fmEnsureVisible();
+	}
+	free(old);
+}
