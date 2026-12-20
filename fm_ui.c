@@ -189,3 +189,90 @@ void fmProcessKey(int c) {
 
 	fmEnsureVisible();
 }
+
+/* Mouse: click files/folders/buttons, drag the border to resize,
+ * click in the text to place the cursor, wheel to scroll. */
+void fmHandleMouse(void) {
+	int x = E.mouse_x - 1;
+	int y = E.mouse_y - 1;
+	int btn = E.mouse_b & 3;
+	int motion = E.mouse_b & 32;
+	int wheel = E.mouse_b & 64;
+
+	if (wheel) {
+		if (btn > 1) return;
+		int dir = (btn == 0) ? -1 : 1;
+		if (E.fm.visible && x < E.fm.width) {
+			E.fm.scroll += dir * 3;
+			fmClampScroll();
+	} else {
+			E.rowoff += dir * 3;
+			if (E.rowoff > E.numrows - 1) E.rowoff = E.numrows - 1;
+			if (E.rowoff < 0) E.rowoff = 0;
+			if (E.cy < E.rowoff) E.cy = E.rowoff;
+			if (E.cy >= E.rowoff + E.screenrows)
+				E.cy = E.rowoff + E.screenrows - 1;
+			if (E.cy > E.numrows) E.cy = E.numrows;
+			if (E.cy < 0) E.cy = 0;
+			int rowlen = (E.cy < E.numrows) ? E.row[E.cy].size : 0;
+			if (E.cx > rowlen) E.cx = rowlen;
+		}
+		return;
+	}
+
+	if (!E.mouse_press) {
+		E.fm.dragging = 0;
+		return;
+	}
+	if (E.fm.dragging) {
+		if (motion) {
+			E.fm.width = x;
+			editorUpdateLayout();
+		}
+		return;
+	}
+	if (motion || btn != 0) return;
+	if (y < 0 || y >= E.screenrows) return;
+
+	if (E.fm.visible && x == E.fm.width) {
+		E.fm.dragging = 1;
+		return;
+	}
+
+	if (E.fm.visible && x < E.fm.width) {
+		E.fm.focused = 1;
+		if (y == 0) {
+			int bx = x - (E.fm.width - 9);
+			if (bx >= 0 && bx < 3) {
+				fmResize(-FM_RESIZE_STEP * 2);
+			} else if (bx >= 3 && bx < 6) {
+				fmResize(FM_RESIZE_STEP * 2);
+			} else if (bx >= 6 && bx < 9) {
+				E.fm.visible = 0;
+				E.fm.focused = 0;
+				editorUpdateLayout();
+			}
+		} else if (y >= FM_HEADER_ROWS) {
+			int idx = E.fm.scroll + (y - FM_HEADER_ROWS);
+			if (idx < E.fm.count) {
+				E.fm.cursor = idx;
+				fmActivate(idx);
+				fmEnsureVisible();
+			}
+		}
+		return;
+	}
+
+	E.fm.focused = 0;
+	if (x < E.xoff) return;
+	int filerow = y + E.rowoff;
+	if (filerow > E.numrows) filerow = E.numrows;
+	E.cy = filerow;
+	if (filerow < E.numrows) {
+		int rx = x - E.xoff + E.coloff;
+		if (rx < 0) rx = 0;
+		E.cx = editorRowRxToCx(&E.row[filerow], rx);
+	} else {
+		E.cx = 0;
+	}
+}
