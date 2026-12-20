@@ -96,3 +96,96 @@ void fmDrawRow(struct abuf *ab, int y) {
 
 	abAppendStr(ab, E.fm.dragging ? "\x1b[47m \x1b[m" : "\x1b[100m \x1b[m");
 }
+
+void fmProcessKey(int c) {
+	if (c != '\r') {
+		free(E.fm.pending);
+		E.fm.pending = NULL;
+	}
+
+	int listrows = E.screenrows - FM_HEADER_ROWS;
+	if (listrows < 1) listrows = 1;
+	struct fmEntry *e = (E.fm.cursor < E.fm.count)
+		? &E.fm.entries[E.fm.cursor] : NULL;
+
+	switch (c) {
+		case ARROW_UP:
+			if (E.fm.cursor > 0) E.fm.cursor--;
+			break;
+		case ARROW_DOWN:
+			if (E.fm.cursor < E.fm.count - 1) E.fm.cursor++;
+			break;
+		case PAGE_UP:
+			E.fm.cursor -= listrows;
+			break;
+		case PAGE_DOWN:
+			E.fm.cursor += listrows;
+			break;
+		case HOME_KEY:
+			E.fm.cursor = 0;
+			break;
+		case END_KEY:
+			E.fm.cursor = E.fm.count - 1;
+			break;
+
+		case ARROW_RIGHT:
+			if (e && e->is_dir) {
+				if (!e->expanded) fmExpand(E.fm.cursor);
+				else if (E.fm.cursor + 1 < E.fm.count &&
+						 E.fm.entries[E.fm.cursor + 1].depth > e->depth)
+					E.fm.cursor++;
+			}
+			break;
+		case ARROW_LEFT:
+			if (!e) break;
+			if (e->is_dir && e->expanded) {
+				fmCollapse(E.fm.cursor);
+			} else if (e->depth > 0) {
+				for (int i = E.fm.cursor - 1; i >= 0; i--) {
+					if (E.fm.entries[i].depth < e->depth) {
+						E.fm.cursor = i;
+						break;
+					}
+				}
+			}
+			break;
+
+		case '\r':
+			if (e) fmActivate(E.fm.cursor);
+			break;
+
+		case '+':
+		case '=':
+		case '>':
+			fmResize(FM_RESIZE_STEP);
+			break;
+		case '-':
+		case '_':
+		case '<':
+			fmResize(-FM_RESIZE_STEP);
+			break;
+
+		case 'h':
+			E.fm.show_hidden = !E.fm.show_hidden;
+			fmReload();
+			editorSetStatusMessage("Hidden files: %s", E.fm.show_hidden ? "shown" : "hidden");
+			break;
+		case 'r':
+			fmReload();
+			editorSetStatusMessage("Explorer refreshed");
+			break;
+		case 'u':
+		case BACKSPACE:
+			fmGoParent();
+			break;
+		case 'c':
+			if (e && e->is_dir) fmSetRoot(e->path);
+			break;
+
+		case '\x1b':
+			E.fm.focused = 0;
+			break;
+	}
+
+	fmEnsureVisible();
+}
