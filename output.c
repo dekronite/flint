@@ -28,6 +28,7 @@ void editorDrawRows(struct abuf *ab) {
 		int filerow = y + E.rowoff;
 		if (filerow >= E.numrows) {
 			if (E.numrows == 0 && y == E.screenrows / 3) {
+				abAppendStr(ab, "\x1b[38;5;240m");
 				char welcome[80];
 				int welcomelen = snprintf(welcome, sizeof(welcome),
 					"Flint editor -- version %s", FLINT_VERSION);
@@ -39,8 +40,9 @@ void editorDrawRows(struct abuf *ab) {
 				}
 				while (padding--) abAppend(ab, " ", 1);
 				abAppend(ab, welcome, welcomelen);
+				abAppendStr(ab, "\x1b[39m");
 			} else {
-				abAppend(ab, "~", 1);
+				abAppendStr(ab, "\x1b[38;5;240m~\x1b[39m");
 			}
 		} else {
 			int len = E.row[filerow].rsize - E.coloff;
@@ -58,7 +60,7 @@ void editorDrawRows(struct abuf *ab) {
 					abAppend(ab, "\x1b[m", 3);
 					if (current_color != -1) {
 						char buf[16];
-						int clen = snprintf(buf, sizeof(buf), "\x1b[%dm", current_color);
+						int clen = snprintf(buf, sizeof(buf), "\x1b[38;5;%dm", current_color);
 						abAppend(ab, buf, clen);
 					}
 				} else if (hl[j] == HL_NORMAL) {
@@ -72,7 +74,7 @@ void editorDrawRows(struct abuf *ab) {
 					if (color != current_color) {
 						current_color = color;
 						char buf[16];
-						int clen = snprintf(buf, sizeof(buf), "\x1b[%dm", color);
+						int clen = snprintf(buf, sizeof(buf), "\x1b[38;5;%dm", color);
 						abAppend(ab, buf, clen);
 					}
 					abAppend(ab, &c[j], 1);
@@ -86,27 +88,64 @@ void editorDrawRows(struct abuf *ab) {
 	}
 }
 
-void editorDrawStatusBar(struct abuf *ab) {
-	abAppend(ab, "\x1b[7m", 4);
-	char status[80], rstatus[80];
-	int len = snprintf(status, sizeof(status), "%.20s - %d lines %s",
-		E.filename ? E.filename : "[No Name]", E.numrows,
-		E.dirty ? "(modified)" : "");
-	int rlen = snprintf(rstatus, sizeof(rstatus), "%s | %d/%d",
-		E.syntax ? E.syntax->filetype : "no ft", E.cy + 1, E.numrows);
-	if (len > E.termcols) len = E.termcols;
-	abAppend(ab, status, len);
-	while (len < E.termcols) {
-		if (E.termcols - len == rlen) {
-			abAppend(ab, rstatus, rlen);
-			break;
-		} else {
-			abAppend(ab, " ", 1);
-			len++;
-		}
+#define BAR_BG 236
+
+static int pillWidth(int textcols) {
+	return textcols + 2 + (E.nerd ? 2 : 0);
+}
+
+static int drawPill(struct abuf *ab, int bg, int fg, const char *text, int maxcols) {
+	char buf[48];
+	int w = 0;
+	if (E.nerd) {
+		snprintf(buf, sizeof(buf), "\x1b[38;5;%d;48;5;%dm\xee\x82\xb6", bg, BAR_BG);
+		abAppendStr(ab, buf);
+		w++;
 	}
-	abAppend(ab, "\x1b[m", 3);
-	abAppend(ab, "\r\n", 2);
+	snprintf(buf, sizeof(buf), "\x1b[1;38;5;%d;48;5;%dm ", fg, bg);
+	abAppendStr(ab, buf);
+	w += 2 + abAppendText(ab, text, maxcols);
+	abAppendStr(ab, " ");
+	if (E.nerd) {
+		snprintf(buf, sizeof(buf), "\x1b[22;38;5;%d;48;5;%dm\xee\x82\xb4", bg, BAR_BG);
+		abAppendStr(ab, buf);
+		w++;
+	}
+	abAppendStr(ab, "\x1b[0;48;5;236m");
+	return w;
+}
+
+void editorDrawStatusBar(struct abuf *ab) {
+	int width = E.termcols;
+	int wide = width >= 50;
+	char ft[32] = "", pos[64] = "";
+	int rightw = 0;
+
+	if (wide) {
+		int pct = E.numrows ? (E.cy + 1) * 100 / E.numrows : 100;
+		if (pct > 100) pct = 100;
+		snprintf(ft, sizeof(ft), "%s", E.syntax ? E.syntax->filetype : "text");
+		snprintf(pos, sizeof(pos), "%d:%d  %d%%", E.cy + 1, E.rx + 1, pct);
+		rightw = pillWidth(strlen(ft)) + 1 + pillWidth(strlen(pos));
+	}
+
+	int dirtyw = E.dirty ? 1 + pillWidth(1) : 0;
+	int namemax = width - rightw - dirtyw - pillWidth(0) - 1;
+	if (namemax < 1) namemax = 1;
+
+	abAppendStr(ab, "\x1b[0;48;5;236m");
+	int used = drawPill(ab, 110, 235, E.filename ? E.filename : "[No Name]", namemax);
+	if (E.dirty) {
+		abAppend(ab, " ", 1);
+		used += 1 + drawPill(ab, 215, 235, "\xe2\x97\x8f", 1);
+	}
+	while (used++ < width - rightw) abAppend(ab, " ", 1);
+	if (wide) {
+		drawPill(ab, 240, 252, ft, 31);
+		abAppendStr(ab, " ");
+		drawPill(ab, 114, 235, pos, 31);
+	}
+	abAppendStr(ab, "\x1b[m\r\n");
 }
 
 void editorDrawMessageBar(struct abuf *ab) {
@@ -167,9 +206,9 @@ static void editorDrawHelpCell(struct abuf *ab, const struct helpItem *it,
 							   int width) {
 	int klen = strlen(it->key);
 	if (klen > width) klen = width;
-	abAppend(ab, "\x1b[7m", 4);
+	abAppendStr(ab, "\x1b[1;38;5;215m");
 	abAppend(ab, it->key, klen);
-	abAppend(ab, "\x1b[m", 3);
+	abAppendStr(ab, "\x1b[0;38;5;246m");
 	int used = klen;
 
 	if (used < width - 1) {
@@ -184,6 +223,7 @@ static void editorDrawHelpCell(struct abuf *ab, const struct helpItem *it,
 		used += room;
 	}
 	while (used++ < width) abAppend(ab, " ", 1);
+	abAppendStr(ab, "\x1b[m");
 }
 
 void editorDrawHelpBar(struct abuf *ab) {

@@ -141,6 +141,7 @@ struct editorConfig {
 	int termrows;
 	int helprows;
 	int help_ctx;
+	int nerd;
 	int numrows;
 	erow *row;
 	int dirty;
@@ -217,6 +218,7 @@ void editorReplace(void);
 void abAppend(struct abuf *ab, const char *s, int len);
 void abAppendStr(struct abuf *ab, const char *s);
 void abFree(struct abuf *ab);
+int abAppendText(struct abuf *ab, const char *s, int maxcols);
 
 /* output.c: screen output */
 void editorScroll(void);

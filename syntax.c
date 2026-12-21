@@ -143,13 +143,13 @@ void editorUpdateSyntax(erow *row) {
 int editorSyntaxToColor(int hl) {
 	switch (hl) {
 		case HL_COMMENT:
-		case HL_MLCOMMENT: return 36;
-		case HL_KEYWORD1: return 33;
-		case HL_KEYWORD2: return 32;
-		case HL_STRING: return 35;
-		case HL_NUMBER: return 31;
-		case HL_MATCH: return 34;
-		default: return 37;
+		case HL_MLCOMMENT: return 243;
+		case HL_KEYWORD1: return 176;
+		case HL_KEYWORD2: return 110;
+		case HL_STRING: return 114;
+		case HL_NUMBER: return 215;
+		case HL_MATCH: return 220;
+		default: return 252;
 	}
 }
 

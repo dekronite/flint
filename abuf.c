@@ -16,3 +16,30 @@ void abAppendStr(struct abuf *ab, const char *s) {
 void abFree(struct abuf *ab) {
 	free(ab->b);
 }
+int abAppendText(struct abuf *ab, const char *s, int maxcols) {
+	int cols = 0;
+	const char *p = s;
+	while (*p && cols < maxcols) {
+		unsigned char ch = *p;
+		int n = 1;
+		if (ch < 32 || ch == 127 || (ch >= 0x80 && ch < 0xC0)) {
+			abAppend(ab, "?", 1);
+			p++;
+			cols++;
+			continue;
+		}
+		if (ch >= 0xF0) n = 4;
+		else if (ch >= 0xE0) n = 3;
+		else if (ch >= 0xC0) n = 2;
+		for (int k = 1; k < n; k++) {
+			if (((unsigned char)p[k] & 0xC0) != 0x80) {
+				n = 1;
+				break;
+			}
+		}
+		abAppend(ab, p, n);
+		p += n;
+		cols++;
+	}
+	return cols;
+}

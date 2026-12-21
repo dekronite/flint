@@ -1,35 +1,5 @@
 #include "flint.h"
 
-/* Appends at most maxcols columns of s (UTF-8 aware, control bytes shown
- * as '?') and returns how many columns were used. */
-static int fmPutText(struct abuf *ab, const char *s, int maxcols) {
-	int cols = 0;
-	const char *p = s;
-	while (*p && cols < maxcols) {
-		unsigned char ch = *p;
-		int n = 1;
-		if (ch < 32 || ch == 127 || (ch >= 0x80 && ch < 0xC0)) {
-			abAppend(ab, "?", 1);
-			p++;
-			cols++;
-			continue;
-		}
-		if (ch >= 0xF0) n = 4;
-		else if (ch >= 0xE0) n = 3;
-		else if (ch >= 0xC0) n = 2;
-		for (int k = 1; k < n; k++) {
-			if (((unsigned char)p[k] & 0xC0) != 0x80) {
-				n = 1;
-				break;
-			}
-		}
-		abAppend(ab, p, n);
-		p += n;
-		cols++;
-	}
-	return cols;
-}
-
 static void fmPad(struct abuf *ab, int used, int width) {
 	while (used++ < width) abAppend(ab, " ", 1);
 }
@@ -42,7 +12,7 @@ void fmDrawRow(struct abuf *ab, int y) {
 	if (y == 0) {
 		int tcols = w - 9;
 		abAppendStr(ab, "\x1b[7m");
-		used = fmPutText(ab, " EXPLORER", tcols);
+		used = abAppendText(ab, " EXPLORER", tcols);
 		fmPad(ab, used, tcols);
 		abAppendStr(ab, "[-][+][x]");
 		abAppendStr(ab, "\x1b[m");
@@ -50,14 +20,14 @@ void fmDrawRow(struct abuf *ab, int y) {
 		const char *root = E.fm.root ? E.fm.root : "";
 		int rlen = strlen(root);
 		abAppendStr(ab, "\x1b[2m");
-		used += fmPutText(ab, " ", 1);
+		used += abAppendText(ab, " ", 1);
 		if (rlen > w - 1) {
-			used += fmPutText(ab, "..", 2);
+			used += abAppendText(ab, "..", 2);
 			const char *tail = root + rlen - (w - 3);
 			while (((unsigned char)*tail & 0xC0) == 0x80) tail++;
-			used += fmPutText(ab, tail, w - used);
+			used += abAppendText(ab, tail, w - used);
 		} else {
-			used += fmPutText(ab, root, w - used);
+			used += abAppendText(ab, root, w - used);
 		}
 		fmPad(ab, used, w);
 		abAppendStr(ab, "\x1b[m");
@@ -78,15 +48,15 @@ void fmDrawRow(struct abuf *ab, int y) {
 				abAppend(ab, " ", 1);
 				used++;
 			}
-			if (e->is_dir) used += fmPutText(ab, e->expanded ? "v " : "> ", 2);
-			else used += fmPutText(ab, "  ", 2);
-			used += fmPutText(ab, e->name, w - used);
-			if (e->is_dir && used < w) used += fmPutText(ab, "/", 1);
+			if (e->is_dir) used += abAppendText(ab, e->expanded ? "v " : "> ", 2);
+			else used += abAppendText(ab, "  ", 2);
+			used += abAppendText(ab, e->name, w - used);
+			if (e->is_dir && used < w) used += abAppendText(ab, "/", 1);
 			fmPad(ab, used, w);
 			abAppendStr(ab, "\x1b[m");
 		} else if (E.fm.count == 0 && y == FM_HEADER_ROWS) {
 			abAppendStr(ab, "\x1b[2m");
-			used = fmPutText(ab, " (empty)", w);
+			used = abAppendText(ab, " (empty)", w);
 			fmPad(ab, used, w);
 			abAppendStr(ab, "\x1b[m");
 		} else {

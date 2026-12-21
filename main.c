@@ -20,6 +20,8 @@ void initEditor(void) {
 	E.xoff = 0;
 	E.helprows = 0;
 	E.help_ctx = HELP_EDITOR;
+	const char *term = getenv("TERM");
+	E.nerd = !getenv("FLINT_PLAIN") && !(term && !strcmp(term, "linux"));
 
 	E.fm.visible = 0;
 	E.fm.focused = 0;
