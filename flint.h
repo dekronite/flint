@@ -33,7 +33,7 @@
 
 #define CTRL_KEY(k) ((k) & 0x1f)
 
-/* File manager (sidebar).  the toggle is
+/* File manager (sidebar). Terminals can't send Ctrl+. so the toggle is
  * Ctrl-E ("explorer"); change FM_TOGGLE_KEY to rebind it. */
 #define FM_TOGGLE_KEY CTRL_KEY('e')
 #define FM_DEFAULT_WIDTH 28
@@ -41,7 +41,7 @@
 #define FM_MIN_EDITOR_COLS 20
 #define FM_RESIZE_STEP 2
 #define FM_HEADER_ROWS 2
-#define FM_HELP "explorer: enter open | arrows move/fold | +/- resize | h hidden | Esc back"
+#define FM_HELP "Explorer: Enter open | arrows move/fold | +/- resize | h hidden | Esc back"
 
 enum editorKey {
 	BACKSPACE = 127,

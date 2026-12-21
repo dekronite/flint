@@ -16,4 +16,3 @@ void abAppendStr(struct abuf *ab, const char *s) {
 void abFree(struct abuf *ab) {
 	free(ab->b);
 }
-

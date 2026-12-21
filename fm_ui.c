@@ -205,7 +205,7 @@ void fmHandleMouse(void) {
 		if (E.fm.visible && x < E.fm.width) {
 			E.fm.scroll += dir * 3;
 			fmClampScroll();
-	} else {
+		} else {
 			E.rowoff += dir * 3;
 			if (E.rowoff > E.numrows - 1) E.rowoff = E.numrows - 1;
 			if (E.rowoff < 0) E.rowoff = 0;
