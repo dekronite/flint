@@ -1,175 +1,151 @@
-Flint -- a small terminal text editor
-=====================================
+<div align="center">
+  <img src="images/flint.png" alt="Flint Editor" width="300">
 
-Flint is a small text editor for the terminal, written in C.  It is
-modelled on nano: a handful of simple commands, with the keys that are
-available always listed at the bottom of the screen.  On top of that it
-has a file explorer in a sidebar, mouse support, and syntax
-highlighting for C.
+  <h1>Flint</h1>
 
-Flint is early-stage software and is still under active development.
-It is usable for everyday editing, but expect rough edges.
+  <p><strong>A lightweight terminal text editor written in C.</strong></p>
 
+  <img src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black">
+  <img src="https://img.shields.io/badge/C-00599C?style=for-the-badge&logo=c&logoColor=white">
+  <img src="https://img.shields.io/badge/Terminal--Based-0f0f0f?style=for-the-badge&logo=gnometerminal&logoColor=white">
+</div>
 
-Building
---------
+> Flint is an early-stage, terminal-based editor. It is usable for everyday
+> editing, but is still under active development.
 
-Flint needs a C compiler and a POSIX system.  It uses nothing but the C
-library, and expects a terminal that understands xterm-style escape
-sequences.  To build it:
+## Features
 
-    make
+- Nano-style shortcut bar at the bottom that always shows the available keys
+- Search and replace, with a prompt for every match or replace-all
+- File explorer sidebar with icons, folding, resizing and hidden-file toggle
+- Mouse support: click, scroll, and drag the sidebar border to resize it
+- Syntax highlighting for C, C++, and header files
+- Muted 256-colour theme with pill-style status bar
+- Incremental search with match highlighting
+- Tab rendering with an 8-column tab stop
+- Unsaved-change protection when quitting or switching files
 
-This builds ./flint with -Wall -Wextra -pedantic.  Use "make clean" to
-remove the binary.  Without make, the same can be done by hand:
+## Build
 
-    cc *.c -o flint
+Flint uses only the C standard library and POSIX/Linux terminal APIs.
 
+```sh
+make
+```
 
-Running
--------
+This builds `./flint` with `-Wall -Wextra -pedantic -O2`. Run `make clean` to
+remove the binary. Without `make`:
 
-    ./flint [file]
+```sh
+cc *.c -o flint
+```
 
-With a file name, Flint opens that file.  Without one, it starts with
-an empty buffer and the explorer open, so that a file can be picked.
-To create a new file, start Flint without a name, type, and press
-Ctrl-S; Flint asks for a name to save under.
+## Run
 
-If the named file does not exist, Flint prints an error and exits.
+Open an empty buffer with the explorer showing:
 
+```sh
+./flint
+```
 
-The screen
-----------
+Open a file:
 
-The bottom of the screen follows the layout used by nano.  From the
-top it holds the status bar, a line for messages and prompts, and two
-rows of shortcuts.
+```sh
+./flint path/to/file
+```
 
-The status bar shows the file name, the number of lines, "(modified)"
-when there are unsaved changes, the file type, and the current line.
+If the file does not exist, Flint exits with an error. Start with an empty
+buffer and save it to create a new file.
 
-The shortcut rows change with what Flint is doing.  There is one set
-for editing, one for when the explorer has focus, and one each for the
-search and "Save as" prompts.  They are hidden on terminals less than
-10 rows high.
+## Controls
 
+| Key | Action |
+| --- | --- |
+| `Ctrl-S` | Save the current file (asks for a name if it has none) |
+| `Ctrl-F` | Search for text |
+| `Ctrl-\` | Search and replace |
+| `Ctrl-E` | Show, focus, or hide the file explorer |
+| `Ctrl-Q` | Quit (four presses are required with unsaved changes) |
+| Arrow keys | Move the cursor |
+| Home / End | Move to the start or end of the line |
+| Page Up / Page Down | Move one screen |
+| Enter | Insert a new line |
+| Backspace / Delete | Delete characters |
 
-Keys
-----
+### Search
 
-    Ctrl-S          Save the file.  If it has no name yet, ask for one.
-    Ctrl-F          Search for text.
-    Ctrl-E          Show, focus or hide the file explorer.
-    Ctrl-Q          Quit.
+Type to jump to the first match. Use the arrow keys to move between matches,
+Enter to stay on the current one, and Esc to return to where you started.
+Search is case sensitive and wraps around the end of the file.
 
-    Arrow keys      Move the cursor.
-    Home, End       Go to the start or end of the line.
-    Page Up/Down    Move by one screen.
-    Enter           Break the line at the cursor.
-    Backspace       Delete the character before the cursor.
-    Delete          Delete the character under the cursor.
+### Replace
 
-If the buffer has unsaved changes, Ctrl-Q has to be pressed four times
-in a row to quit.  Any other key starts the count again.
+`Ctrl-\` asks for the text to find, then the text to replace it with (leave it
+empty to delete matches). Flint then walks the file from the top and shows each
+match:
 
-Ctrl-F asks for a search string and jumps to the first match as you
-type.  The arrow keys move to the previous or next match, and the
-search wraps around the end of the file.  Enter stops at the current
-match; Esc goes back to where the search started.  The search is case
-sensitive.
+| Key | Action |
+| --- | --- |
+| `y` / Enter | Replace this match |
+| `n` | Skip this match |
+| `a` | Replace this and all remaining matches |
+| Esc | Stop |
 
+## Explorer
 
-The explorer
-------------
+`Ctrl-E` opens the sidebar in the directory Flint was started from. While it
+has focus, every key goes to it except `Ctrl-S` and `Ctrl-Q`.
 
-Ctrl-E opens the explorer, a file tree down the left side of the
-screen.  It starts in the directory Flint was run from.  Pressing
-Ctrl-E again while it is open but not focused moves focus to it, and
-pressing it once more hides it.
+| Key | Action |
+| --- | --- |
+| Up / Down | Move the selection |
+| Right / Left | Expand or collapse a folder, or step to the parent |
+| Enter | Open a file, or expand or collapse a folder |
+| `+` / `-` | Make the sidebar wider or narrower |
+| `h` | Show or hide hidden files |
+| `r` | Refresh the tree |
+| `u` / Backspace | Go to the parent directory |
+| `c` | Make the selected folder the root |
+| Esc | Give focus back to the text |
 
-While the explorer has focus, every key goes to it except Ctrl-S and
-Ctrl-Q.
+Opening a file replaces the current one. If it has unsaved changes, Flint warns
+you first; press Enter again to discard them. The explorer closes automatically
+on terminals narrower than 35 columns.
 
-    Up, Down        Move the selection.
-    Page Up/Down    Move by one screen.
-    Home, End       Go to the first or last entry.
-    Right           Expand a folder; on an expanded one, step inside.
-    Left            Collapse a folder; otherwise go to the parent.
-    Enter           Open a file, or expand or collapse a folder.
-    +, -            Make the sidebar wider or narrower.
-    h               Show or hide hidden files.
-    r               Read the tree from disk again.
-    u, Backspace    Make the parent directory the root of the tree.
-    c               Make the selected folder the root of the tree.
-    Esc             Give focus back to the text, leaving it open.
-    Ctrl-E          Hide the explorer.
+## Mouse
 
-Opening a file from the explorer replaces the file being edited.  If
-that file has unsaved changes, Flint warns you first; press Enter a
-second time to throw the changes away.  Saving refreshes the tree.
+In terminals that report SGR mouse events, clicking in the text moves the
+cursor, clicking a file opens it, and clicking a folder expands or collapses it.
+The `-`, `+` and `x` buttons in the sidebar header resize and close it, and the
+divider can be dragged. The wheel scrolls whichever side it is over. Hold Shift
+to select text for copying.
 
-The explorer is closed automatically on terminals narrower than 35
-columns.
+## Appearance
 
+Flint draws rounded pills and file icons with [Nerd Font](https://www.nerdfonts.com/)
+glyphs, so use a terminal font that includes them. Without one, or on the Linux
+console, set `FLINT_PLAIN=1` to fall back to plain characters:
 
-Mouse
------
+```sh
+FLINT_PLAIN=1 ./flint
+```
 
-Flint uses the mouse in terminals that report xterm-style (SGR) mouse
-events.  Clicking in the text moves the cursor.  Clicking a file in the
-explorer opens it, and clicking a folder expands or collapses it.  The
-[-], [+] and [x] buttons on the explorer's title bar narrow, widen and
-close it.  The border between the explorer and the text can be dragged
-to resize the sidebar.  The wheel scrolls whichever side it is over.
+## Syntax highlighting
 
-Because Flint turns on mouse reporting, most terminals need Shift held
-down to select text with the mouse for copying.
+Flint recognizes `.c`, `.h`, and `.cpp` files. It highlights comments, strings,
+numbers, and C/C++ keywords and types.
 
+## Current limitations
 
-Syntax highlighting
--------------------
+- No undo, redo, cut, copy, or paste
+- Single-file editing only
+- Saving under a new name does not ask before overwriting an existing file
+- Multibyte UTF-8 text is handled byte by byte
+- CRLF files are saved with LF endings
+- No configuration file
+- Designed for Linux/POSIX terminals
 
-Files ending in .c, .h or .cpp are highlighted: comments, strings,
-numbers, keywords and basic types.  Tabs are shown with an 8-column
-tab stop.
+## Contributing
 
-
-Known limitations
------------------
-
-  - There is no undo, redo, cut, copy, paste or replace.
-  - Only one file can be open at a time.
-  - Saving under a new name does not ask before overwriting a file that
-    already has that name.
-  - Text is handled byte by byte; multibyte UTF-8 characters are not
-    treated specially.
-  - Lines are always written with LF endings, so CRLF files are
-    converted when saved.
-  - There is no configuration file.
-  - It is written for Linux and other POSIX systems.
-
-
-Source files
-------------
-
-    main.c          start-up and the main loop
-    terminal.c      raw mode, key reading, window size and layout
-    input.c         key handling and prompts
-    output.c        drawing the screen, status bar and shortcut rows
-    edit.c          inserting and deleting text
-    row.c           rows, tabs and rendering
-    fileio.c        loading and saving files
-    find.c          search
-    syntax.c        syntax highlighting
-    fm.c            the explorer: the tree and its actions
-    fm_ui.c         the explorer: drawing, keys and mouse
-    abuf.c          the buffer the screen is built in
-    flint.h         shared declarations
-
-
-Bug reports
------------
-
-Bug reports and feature requests are welcome at
-https://github.com/dekronite/flint/issues
+Bug reports and feature requests are welcome through
+[GitHub Issues](https://github.com/dekronite/flint/issues).
