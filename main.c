@@ -18,6 +18,8 @@ void initEditor(void) {
 	E.syntax = NULL;
 	E.abspath = NULL;
 	E.xoff = 0;
+	E.helprows = 0;
+	E.help_ctx = HELP_EDITOR;
 
 	E.fm.visible = 0;
 	E.fm.focused = 0;
@@ -31,8 +33,7 @@ void initEditor(void) {
 	E.fm.scroll = 0;
 	E.fm.pending = NULL;
 
-	if (getWindowSize(&E.screenrows, &E.termcols) == -1) die("getWindowSize");
-	E.screenrows -= 2;
+	if (getWindowSize(&E.termrows, &E.termcols) == -1) die("getWindowSize");
 	E.screencols = E.termcols;
 
 	struct sigaction sa;
@@ -56,9 +57,6 @@ int main(int argc, char *argv[]) {
 		E.fm.focused = 1;
 		editorUpdateLayout();
 	}
-
-	editorSetStatusMessage(
-		"HELP: Ctrl-S = save | Ctrl-Q = quit | Ctrl-F = find | Ctrl-E = files");
 
 	while (1) {
 		editorRefreshScreen();

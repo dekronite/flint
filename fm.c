@@ -319,8 +319,5 @@ void fmToggle(void) {
 	}
 	editorUpdateLayout();
 
-	if (E.fm.visible && E.fm.focused) {
-		fmEnsureVisible();
-		editorSetStatusMessage(FM_HELP);
-	}
+	if (E.fm.visible && E.fm.focused) fmEnsureVisible();
 }

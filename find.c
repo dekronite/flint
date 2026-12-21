@@ -57,8 +57,7 @@ void editorFind(void) {
 	int saved_coloff = E.coloff;
 	int saved_rowoff = E.rowoff;
 
-	char *query = editorPrompt("Search: %s (Use ESC/Arrows/Enter)",
-							 editorFindCallback);
+	char *query = editorPrompt("Search: %s", HELP_FIND, editorFindCallback);
 
 	if (query) {
 		free(query);

@@ -41,7 +41,13 @@
 #define FM_MIN_EDITOR_COLS 20
 #define FM_RESIZE_STEP 2
 #define FM_HEADER_ROWS 2
-#define FM_HELP "Explorer: Enter open | arrows move/fold | +/- resize | h hidden | Esc back"
+
+/* Bottom of the screen, like nano: the status bar and message bar are
+ * followed by FLINT_HELP_ROWS rows of shortcuts. The shortcuts are hidden
+ * on terminals shorter than FLINT_HELP_MIN_TERMROWS so the text area never
+ * gets squashed. */
+#define FLINT_HELP_ROWS 2
+#define FLINT_HELP_MIN_TERMROWS 10
 
 enum editorKey {
 	BACKSPACE = 127,
@@ -66,6 +72,14 @@ enum editorHighlight {
 	HL_STRING,
 	HL_NUMBER,
 	HL_MATCH
+};
+
+/* Which set of shortcuts the bottom bar shows. */
+enum helpContext {
+	HELP_EDITOR = 0,
+	HELP_EXPLORER,
+	HELP_PROMPT,
+	HELP_FIND
 };
 
 #define HL_HIGHLIGHT_NUMBERS (1<<0)
@@ -122,6 +136,9 @@ struct editorConfig {
 	int coloff;
 	int screenrows;
 	int screencols;
+	int termrows;
+	int helprows;
+	int help_ctx;
 	int numrows;
 	erow *row;
 	int dirty;
@@ -201,11 +218,12 @@ void editorScroll(void);
 void editorDrawRows(struct abuf *ab);
 void editorDrawStatusBar(struct abuf *ab);
 void editorDrawMessageBar(struct abuf *ab);
+void editorDrawHelpBar(struct abuf *ab);
 void editorRefreshScreen(void);
 void editorSetStatusMessage(const char *fmt, ...);
 
 /* input.c: keyboard input */
-char *editorPrompt(char *prompt, void (*callback)(char *, int));
+char *editorPrompt(char *prompt, int help, void (*callback)(char *, int));
 void editorMoveCursor(int key);
 void editorProcessKeypress(void);
 

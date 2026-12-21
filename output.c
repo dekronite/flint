@@ -115,6 +115,119 @@ void editorDrawMessageBar(struct abuf *ab) {
 	if (msglen > E.termcols) msglen = E.termcols;
 	if (msglen && time(NULL) - E.statusmsg_time < 5)
 		abAppend(ab, E.statusmsg, msglen);
+	/* the shortcut rows come next, but nothing may follow the last row or
+	 * the terminal would scroll */
+	if (E.helprows > 0) abAppend(ab, "\r\n", 2);
+}
+
+/* Shortcut bar, like nano's. To show a new key, add one line to the table
+ * for the context it belongs to. Items are laid out top to bottom, then
+ * left to right, so with two rows they read as pairs. */
+struct helpItem {
+	const char *key;
+	const char *label;
+};
+
+static const struct helpItem helpEditor[] = {
+	{"^S", "Save"},          {"^Q", "Quit"},
+	{"^F", "Find"},          {"^E", "Explorer"},
+	{"PgUp", "Prev Page"},   {"PgDn", "Next Page"},
+	{"Home", "Line Start"},  {"End", "Line End"},
+};
+
+static const struct helpItem helpExplorer[] = {
+	{"Enter", "Open"},       {"Esc", "Back"},
+	{"Up/Dn", "Move"},       {"Lt/Rt", "Fold"},
+	{"+/-", "Resize"},       {"h", "Hidden"},
+	{"r", "Refresh"},        {"u", "Parent"},
+	{"c", "Set Root"},       {"^E", "Hide"},
+	{"^S", "Save"},          {"^Q", "Quit"},
+};
+
+static const struct helpItem helpPrompt[] = {
+	{"Enter", "Accept"},     {"Esc", "Cancel"},
+};
+
+static const struct helpItem helpFind[] = {
+	{"Enter", "Accept"},     {"Esc", "Cancel"},
+	{"Up/Lt", "Prev Match"}, {"Dn/Rt", "Next Match"},
+};
+
+#define HELP_COUNT(t) ((int)(sizeof(t) / sizeof((t)[0])))
+
+/* Draws one "key label" cell in exactly `width` columns. The key is in
+ * reverse video; the last column is left blank as a gap before the next
+ * cell. */
+static void editorDrawHelpCell(struct abuf *ab, const struct helpItem *it,
+							   int width) {
+	int klen = strlen(it->key);
+	if (klen > width) klen = width;
+	abAppend(ab, "\x1b[7m", 4);
+	abAppend(ab, it->key, klen);
+	abAppend(ab, "\x1b[m", 3);
+	int used = klen;
+
+	if (used < width - 1) {
+		abAppend(ab, " ", 1);
+		used++;
+	}
+	int room = width - 1 - used;
+	int llen = strlen(it->label);
+	if (room > llen) room = llen;
+	if (room > 0) {
+		abAppend(ab, it->label, room);
+		used += room;
+	}
+	while (used++ < width) abAppend(ab, " ", 1);
+}
+
+void editorDrawHelpBar(struct abuf *ab) {
+	if (E.helprows <= 0) return;
+
+	/* the explorer is not a prompt, so its context follows focus */
+	int ctx = E.help_ctx;
+	if (ctx == HELP_EDITOR && E.fm.visible && E.fm.focused)
+		ctx = HELP_EXPLORER;
+
+	const struct helpItem *items;
+	int n;
+	switch (ctx) {
+		case HELP_EXPLORER:
+			items = helpExplorer;
+			n = HELP_COUNT(helpExplorer);
+			break;
+		case HELP_PROMPT:
+			items = helpPrompt;
+			n = HELP_COUNT(helpPrompt);
+			break;
+		case HELP_FIND:
+			items = helpFind;
+			n = HELP_COUNT(helpFind);
+			break;
+		default:
+			items = helpEditor;
+			n = HELP_COUNT(helpEditor);
+			break;
+	}
+
+	int cols = (n + E.helprows - 1) / E.helprows;
+	int cellw = E.termcols / cols;
+
+	for (int r = 0; r < E.helprows; r++) {
+		int written = 0;
+		for (int col = 0; col < cols; col++) {
+			int i = col * E.helprows + r;
+			if (i < n) {
+				editorDrawHelpCell(ab, &items[i], cellw);
+			} else {
+				for (int k = 0; k < cellw; k++) abAppend(ab, " ", 1);
+			}
+			written += cellw;
+		}
+		/* pad out to the full width; \x1b[K could erase the last column */
+		while (written++ < E.termcols) abAppend(ab, " ", 1);
+		if (r < E.helprows - 1) abAppend(ab, "\r\n", 2);
+	}
 }
 
 void editorRefreshScreen(void) {
@@ -129,6 +242,7 @@ void editorRefreshScreen(void) {
 	editorDrawRows(&ab);
 	editorDrawStatusBar(&ab);
 	editorDrawMessageBar(&ab);
+	editorDrawHelpBar(&ab);
 
 	/* the text cursor is hidden while the explorer has focus */
 	if (!(E.fm.visible && E.fm.focused)) {

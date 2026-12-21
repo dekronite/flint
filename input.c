@@ -1,11 +1,14 @@
 #include "flint.h"
 
-char *editorPrompt(char *prompt, void (*callback)(char *, int)) {
+/* `help` picks the shortcuts shown in the bottom bar while prompting. */
+char *editorPrompt(char *prompt, int help, void (*callback)(char *, int)) {
 	size_t bufsize = 128;
 	char *buf = malloc(bufsize);
 
 	size_t buflen = 0;
 	buf[0] = '\0';
+
+	E.help_ctx = help;
 
 	while (1) {
 		editorSetStatusMessage(prompt, buf);
@@ -16,12 +19,14 @@ char *editorPrompt(char *prompt, void (*callback)(char *, int)) {
 		if (c == DEL_KEY || c == CTRL_KEY('h') || c == BACKSPACE) {
 			if (buflen != 0) buf[--buflen] = '\0';
 		} else if (c == '\x1b') {
+			E.help_ctx = HELP_EDITOR;
 			editorSetStatusMessage("");
 			if (callback) callback(buf, c);
 			free(buf);
 			return NULL;
 		} else if (c == '\r') {
 			if (buflen != 0) {
+				E.help_ctx = HELP_EDITOR;
 				editorSetStatusMessage("");
 				if (callback) callback(buf, c);
 				return buf;

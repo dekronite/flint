@@ -23,6 +23,7 @@
 - Tab rendering with an 8-column tab stop
 - Syntax highlighting for C, C++, and header files
 - Unsaved-change protection when quitting
+- Nano-style shortcut bar at the bottom that always shows the available keys
 
 ## Build
 

@@ -150,9 +150,15 @@ void handleSigwinch(int sig) {
 	winch_flag = 1;
 }
 
-/* Works out how the terminal width is split between the sidebar and the
- * text area. E.screencols is always the width available to the editor. */
+/* Works out how the terminal is split up: vertically between the text
+ * area and the bottom bars, horizontally between the sidebar and the text
+ * area. E.screenrows / E.screencols are always the size available to the
+ * editor. */
 void editorUpdateLayout(void) {
+	/* bottom: status bar + message bar, plus the shortcut rows if they fit */
+	E.helprows = (E.termrows >= FLINT_HELP_MIN_TERMROWS) ? FLINT_HELP_ROWS : 0;
+	E.screenrows = E.termrows - 2 - E.helprows;
+
 	if (E.fm.visible && E.termcols < FM_MIN_WIDTH + FM_MIN_EDITOR_COLS + 1) {
 		E.fm.visible = 0;
 		E.fm.focused = 0;
@@ -172,7 +178,7 @@ void editorUpdateLayout(void) {
 void editorHandleResize(void) {
 	struct winsize ws;
 	if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1 || ws.ws_col == 0) return;
-	E.screenrows = ws.ws_row - 2;
+	E.termrows = ws.ws_row;
 	E.termcols = ws.ws_col;
 	editorUpdateLayout();
 	termWrite("\x1b[2J", 4);

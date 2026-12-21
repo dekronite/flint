@@ -68,7 +68,7 @@ int editorOpen(char *filename) {
 
 void editorSave(void) {
 	if (E.filename == NULL) {
-		E.filename = editorPrompt("Save as: %s (ESC to cancel)", NULL);
+		E.filename = editorPrompt("Save as: %s", HELP_PROMPT, NULL);
 		if (E.filename == NULL) {
 			editorSetStatusMessage("Save aborted");
 			return;
