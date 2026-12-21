@@ -122,7 +122,7 @@ to select text for copying.
 
 ## Appearance
 
-Flint draws rounded pills and file icons with [Nerd Font](https://www.nerdfonts.com/)
+Flint draws angled pills and file icons with [Nerd Font](https://www.nerdfonts.com/)
 glyphs, so use a terminal font that includes them. Without one, or on the Linux
 console, set `FLINT_PLAIN=1` to fall back to plain characters:
 

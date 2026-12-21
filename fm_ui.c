@@ -24,11 +24,11 @@ static void fmDrawTitle(struct abuf *ab, int w) {
 	int used = 0;
 
 	if (text > 0) {
-		if (E.nerd) abAppendStr(ab, "\x1b[38;5;110m\xee\x82\xb6");
+		if (E.nerd) abAppendStr(ab, "\x1b[38;5;110m\xee\x82\xb2");
 		abAppendStr(ab, "\x1b[1;38;5;235;48;5;110m ");
 		used = 2 + caps + abAppendText(ab, "EXPLORER", text);
 		abAppendStr(ab, " ");
-		if (E.nerd) abAppendStr(ab, "\x1b[22;38;5;110;49m\xee\x82\xb4");
+		if (E.nerd) abAppendStr(ab, "\x1b[22;38;5;110;49m\xee\x82\xb0");
 		abAppendStr(ab, "\x1b[m");
 	}
 	fmPad(ab, used, tcols);

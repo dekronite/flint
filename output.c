@@ -98,7 +98,7 @@ static int drawPill(struct abuf *ab, int bg, int fg, const char *text, int maxco
 	char buf[48];
 	int w = 0;
 	if (E.nerd) {
-		snprintf(buf, sizeof(buf), "\x1b[38;5;%d;48;5;%dm\xee\x82\xb6", bg, BAR_BG);
+		snprintf(buf, sizeof(buf), "\x1b[38;5;%d;48;5;%dm\xee\x82\xb2", bg, BAR_BG);
 		abAppendStr(ab, buf);
 		w++;
 	}
@@ -107,7 +107,7 @@ static int drawPill(struct abuf *ab, int bg, int fg, const char *text, int maxco
 	w += 2 + abAppendText(ab, text, maxcols);
 	abAppendStr(ab, " ");
 	if (E.nerd) {
-		snprintf(buf, sizeof(buf), "\x1b[22;38;5;%d;48;5;%dm\xee\x82\xb4", bg, BAR_BG);
+		snprintf(buf, sizeof(buf), "\x1b[22;38;5;%d;48;5;%dm\xee\x82\xb0", bg, BAR_BG);
 		abAppendStr(ab, buf);
 		w++;
 	}
