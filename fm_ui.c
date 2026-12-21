@@ -4,22 +4,48 @@ static void fmPad(struct abuf *ab, int used, int width) {
 	while (used++ < width) abAppend(ab, " ", 1);
 }
 
-/* Draws screen row y of the sidebar: exactly E.fm.width columns + border. */
+static const char *fmIcon(const struct fmEntry *e) {
+	if (!E.nerd) {
+		if (!e->is_dir) return "  ";
+		return e->expanded ? "\xe2\x96\xbe " : "\xe2\x96\xb8 ";
+	}
+	if (e->is_dir) return e->expanded ? "\xef\x81\xbc " : "\xef\x81\xbb ";
+	const char *dot = strrchr(e->name, '.');
+	if (dot && (!strcmp(dot, ".c") || !strcmp(dot, ".h"))) return "\xee\x98\x9e ";
+	if (dot && !strcmp(dot, ".md")) return "\xee\x98\x89 ";
+	if (!strcasecmp(e->name, "makefile")) return "\xee\x9d\xb9 ";
+	return "\xef\x85\x9b ";
+}
+
+static void fmDrawTitle(struct abuf *ab, int w) {
+	int tcols = w - 9;
+	int caps = E.nerd ? 2 : 0;
+	int text = tcols - caps - 2;
+	int used = 0;
+
+	if (text > 0) {
+		if (E.nerd) abAppendStr(ab, "\x1b[38;5;110m\xee\x82\xb6");
+		abAppendStr(ab, "\x1b[1;38;5;235;48;5;110m ");
+		used = 2 + caps + abAppendText(ab, "EXPLORER", text);
+		abAppendStr(ab, " ");
+		if (E.nerd) abAppendStr(ab, "\x1b[22;38;5;110;49m\xee\x82\xb4");
+		abAppendStr(ab, "\x1b[m");
+	}
+	fmPad(ab, used, tcols);
+	abAppendStr(ab, "\x1b[38;5;245m - + x \x1b[m");
+}
+
+/* Draws screen row y of the sidebar: exactly E.fm.width columns + divider. */
 void fmDrawRow(struct abuf *ab, int y) {
 	int w = E.fm.width;
 	int used = 0;
 
 	if (y == 0) {
-		int tcols = w - 9;
-		abAppendStr(ab, "\x1b[7m");
-		used = abAppendText(ab, " EXPLORER", tcols);
-		fmPad(ab, used, tcols);
-		abAppendStr(ab, "[-][+][x]");
-		abAppendStr(ab, "\x1b[m");
+		fmDrawTitle(ab, w);
 	} else if (y == 1) {
 		const char *root = E.fm.root ? E.fm.root : "";
 		int rlen = strlen(root);
-		abAppendStr(ab, "\x1b[2m");
+		abAppendStr(ab, "\x1b[38;5;243m");
 		used += abAppendText(ab, " ", 1);
 		if (rlen > w - 1) {
 			used += abAppendText(ab, "..", 2);
@@ -38,24 +64,27 @@ void fmDrawRow(struct abuf *ab, int y) {
 			int sel = (idx == E.fm.cursor);
 			int cur = (!e->is_dir && E.abspath && !strcmp(e->path, E.abspath));
 
-			if (sel) abAppendStr(ab, E.fm.focused ? "\x1b[7m" : "\x1b[100m");
-			else if (e->is_dir) abAppendStr(ab, "\x1b[1;34m");
-			else if (cur) abAppendStr(ab, "\x1b[1;33m");
+			if (sel) abAppendStr(ab, E.fm.focused ? "\x1b[48;5;238m" : "\x1b[48;5;236m");
+			if (sel && E.fm.focused) abAppendStr(ab, "\x1b[38;5;110m\xe2\x96\x8e");
+			else abAppendStr(ab, " ");
+			used = 1;
+
+			if (e->is_dir) abAppendStr(ab, "\x1b[1;38;5;110m");
+			else if (cur) abAppendStr(ab, "\x1b[1;38;5;215m");
+			else abAppendStr(ab, "\x1b[22;38;5;252m");
 
 			int indent = e->depth * 2;
-			if (indent > w - 4) indent = w - 4;
-			while (used < indent) {
+			if (indent > w - 6) indent = w - 6;
+			while (used < indent + 1) {
 				abAppend(ab, " ", 1);
 				used++;
 			}
-			if (e->is_dir) used += abAppendText(ab, e->expanded ? "v " : "> ", 2);
-			else used += abAppendText(ab, "  ", 2);
+			used += abAppendText(ab, fmIcon(e), 2);
 			used += abAppendText(ab, e->name, w - used);
-			if (e->is_dir && used < w) used += abAppendText(ab, "/", 1);
 			fmPad(ab, used, w);
 			abAppendStr(ab, "\x1b[m");
 		} else if (E.fm.count == 0 && y == FM_HEADER_ROWS) {
-			abAppendStr(ab, "\x1b[2m");
+			abAppendStr(ab, "\x1b[38;5;243m");
 			used = abAppendText(ab, " (empty)", w);
 			fmPad(ab, used, w);
 			abAppendStr(ab, "\x1b[m");
@@ -64,7 +93,7 @@ void fmDrawRow(struct abuf *ab, int y) {
 		}
 	}
 
-	abAppendStr(ab, E.fm.dragging ? "\x1b[47m \x1b[m" : "\x1b[100m \x1b[m");
+	abAppendStr(ab, E.fm.dragging ? "\x1b[38;5;110m\xe2\x94\x82\x1b[m" : "\x1b[38;5;240m\xe2\x94\x82\x1b[m");
 }
 
 void fmProcessKey(int c) {
