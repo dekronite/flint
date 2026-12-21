@@ -130,9 +130,9 @@ struct helpItem {
 
 static const struct helpItem helpEditor[] = {
 	{"^S", "Save"},          {"^Q", "Quit"},
-	{"^F", "Find"},          {"^E", "Explorer"},
+	{"^F", "Find"},          {"^\\", "Replace"},
+	{"^E", "Explorer"},      {"Arrows", "Move"},
 	{"PgUp", "Prev Page"},   {"PgDn", "Next Page"},
-	{"Home", "Line Start"},  {"End", "Line End"},
 };
 
 static const struct helpItem helpExplorer[] = {
@@ -146,6 +146,11 @@ static const struct helpItem helpExplorer[] = {
 
 static const struct helpItem helpPrompt[] = {
 	{"Enter", "Accept"},     {"Esc", "Cancel"},
+};
+
+static const struct helpItem helpAsk[] = {
+	{"Y", "Yes"},            {"N", "No"},
+	{"A", "All"},            {"Esc", "Stop"},
 };
 
 static const struct helpItem helpFind[] = {
@@ -196,6 +201,11 @@ void editorDrawHelpBar(struct abuf *ab) {
 			items = helpExplorer;
 			n = HELP_COUNT(helpExplorer);
 			break;
+		case HELP_REPLACE_ASK:
+			items = helpAsk;
+			n = HELP_COUNT(helpAsk);
+			break;
+		case HELP_REPLACE_WITH:
 		case HELP_PROMPT:
 			items = helpPrompt;
 			n = HELP_COUNT(helpPrompt);

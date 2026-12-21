@@ -79,7 +79,9 @@ enum helpContext {
 	HELP_EDITOR = 0,
 	HELP_EXPLORER,
 	HELP_PROMPT,
-	HELP_FIND
+	HELP_FIND,
+	HELP_REPLACE_WITH,
+	HELP_REPLACE_ASK
 };
 
 #define HL_HIGHLIGHT_NUMBERS (1<<0)
@@ -207,6 +209,9 @@ void editorSave(void);
 
 /* find.c: find */
 void editorFind(void);
+
+/* replace.c: search and replace */
+void editorReplace(void);
 
 /* abuf.c: append buffer */
 void abAppend(struct abuf *ab, const char *s, int len);

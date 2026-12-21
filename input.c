@@ -25,7 +25,7 @@ char *editorPrompt(char *prompt, int help, void (*callback)(char *, int)) {
 			free(buf);
 			return NULL;
 		} else if (c == '\r') {
-			if (buflen != 0) {
+			if (buflen != 0 || help == HELP_REPLACE_WITH) {
 				E.help_ctx = HELP_EDITOR;
 				editorSetStatusMessage("");
 				if (callback) callback(buf, c);
@@ -137,6 +137,10 @@ void editorProcessKeypress(void) {
 
 		case CTRL_KEY('f'):
 			editorFind();
+			break;
+
+		case CTRL_KEY('\\'):
+			editorReplace();
 			break;
 
 		case BACKSPACE:
