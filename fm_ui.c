@@ -35,7 +35,6 @@ static void fmDrawTitle(struct abuf *ab, int w) {
 	abAppendStr(ab, "\x1b[38;5;245m - + x \x1b[m");
 }
 
-/* Draws screen row y of the sidebar: exactly E.fm.width columns + divider. */
 void fmDrawRow(struct abuf *ab, int y) {
 	int w = E.fm.width;
 	int used = 0;
@@ -189,8 +188,6 @@ void fmProcessKey(int c) {
 	fmEnsureVisible();
 }
 
-/* Mouse: click files/folders/buttons, drag the border to resize,
- * click in the text to place the cursor, wheel to scroll. */
 void fmHandleMouse(void) {
 	int x = E.mouse_x - 1;
 	int y = E.mouse_y - 1;

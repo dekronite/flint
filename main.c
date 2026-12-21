@@ -54,7 +54,6 @@ int main(int argc, char *argv[]) {
 	if (argc >= 2) {
 		if (editorOpen(argv[1]) == -1) die("fopen");
 	} else {
-		/* no file given: start with the explorer open so one can be picked */
 		E.fm.visible = 1;
 		E.fm.focused = 1;
 		editorUpdateLayout();

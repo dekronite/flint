@@ -154,14 +154,10 @@ void editorDrawMessageBar(struct abuf *ab) {
 	if (msglen > E.termcols) msglen = E.termcols;
 	if (msglen && time(NULL) - E.statusmsg_time < 5)
 		abAppend(ab, E.statusmsg, msglen);
-	/* the shortcut rows come next, but nothing may follow the last row or
-	 * the terminal would scroll */
+	/* the last row must not end in a newline or the terminal scrolls */
 	if (E.helprows > 0) abAppend(ab, "\r\n", 2);
 }
 
-/* Shortcut bar, like nano's. To show a new key, add one line to the table
- * for the context it belongs to. Items are laid out top to bottom, then
- * left to right, so with two rows they read as pairs. */
 struct helpItem {
 	const char *key;
 	const char *label;
@@ -199,9 +195,6 @@ static const struct helpItem helpFind[] = {
 
 #define HELP_COUNT(t) ((int)(sizeof(t) / sizeof((t)[0])))
 
-/* Draws one "key label" cell in exactly `width` columns. The key is in
- * reverse video; the last column is left blank as a gap before the next
- * cell. */
 static void editorDrawHelpCell(struct abuf *ab, const struct helpItem *it,
 							   int width) {
 	int klen = strlen(it->key);
@@ -229,7 +222,6 @@ static void editorDrawHelpCell(struct abuf *ab, const struct helpItem *it,
 void editorDrawHelpBar(struct abuf *ab) {
 	if (E.helprows <= 0) return;
 
-	/* the explorer is not a prompt, so its context follows focus */
 	int ctx = E.help_ctx;
 	if (ctx == HELP_EDITOR && E.fm.visible && E.fm.focused)
 		ctx = HELP_EXPLORER;
@@ -274,7 +266,7 @@ void editorDrawHelpBar(struct abuf *ab) {
 			}
 			written += cellw;
 		}
-		/* pad out to the full width; \x1b[K could erase the last column */
+		/* \x1b[K could erase the last column */
 		while (written++ < E.termcols) abAppend(ab, " ", 1);
 		if (r < E.helprows - 1) abAppend(ab, "\r\n", 2);
 	}
@@ -294,7 +286,6 @@ void editorRefreshScreen(void) {
 	editorDrawMessageBar(&ab);
 	editorDrawHelpBar(&ab);
 
-	/* the text cursor is hidden while the explorer has focus */
 	if (!(E.fm.visible && E.fm.focused)) {
 		char buf[32];
 		snprintf(buf, sizeof(buf), "\x1b[%d;%dH", (E.cy - E.rowoff) + 1,

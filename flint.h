@@ -33,8 +33,6 @@
 
 #define CTRL_KEY(k) ((k) & 0x1f)
 
-/* File manager (sidebar). Terminals can't send Ctrl+. so the toggle is
- * Ctrl-E ("explorer"); change FM_TOGGLE_KEY to rebind it. */
 #define FM_TOGGLE_KEY CTRL_KEY('e')
 #define FM_DEFAULT_WIDTH 28
 #define FM_MIN_WIDTH 14
@@ -42,10 +40,6 @@
 #define FM_RESIZE_STEP 2
 #define FM_HEADER_ROWS 2
 
-/* Bottom of the screen, like nano: the status bar and message bar are
- * followed by FLINT_HELP_ROWS rows of shortcuts. The shortcuts are hidden
- * on terminals shorter than FLINT_HELP_MIN_TERMROWS so the text area never
- * gets squashed. */
 #define FLINT_HELP_ROWS 2
 #define FLINT_HELP_MIN_TERMROWS 10
 
@@ -74,7 +68,6 @@ enum editorHighlight {
 	HL_MATCH
 };
 
-/* Which set of shortcuts the bottom bar shows. */
 enum helpContext {
 	HELP_EDITOR = 0,
 	HELP_EXPLORER,

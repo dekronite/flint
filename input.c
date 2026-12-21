@@ -1,6 +1,5 @@
 #include "flint.h"
 
-/* `help` picks the shortcuts shown in the bottom bar while prompting. */
 char *editorPrompt(char *prompt, int help, void (*callback)(char *, int)) {
 	size_t bufsize = 128;
 	char *buf = malloc(bufsize);
@@ -93,7 +92,6 @@ void editorProcessKeypress(void) {
 		return;
 	}
 
-	/* while the explorer has focus it gets every key except the globals */
 	if (E.fm.visible && E.fm.focused && c != CTRL_KEY('q') &&
 			c != CTRL_KEY('s') && c != FM_TOGGLE_KEY) {
 		fmProcessKey(c);

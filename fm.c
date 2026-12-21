@@ -21,8 +21,6 @@ static void fmFreeAll(void) {
 	E.fm.count = 0;
 }
 
-/* Reads one directory into a freshly allocated, sorted list
- * (directories first, then alphabetical). */
 static int fmReadDir(const char *dir, int depth, struct fmEntry **out, int *outn) {
 	DIR *d = opendir(dir);
 	if (!d) {
@@ -142,7 +140,6 @@ void fmCollapse(int idx) {
 	else if (E.fm.cursor > idx) E.fm.cursor = idx;
 }
 
-/* Makes `path` the root of the tree. On failure nothing changes. */
 int fmSetRoot(const char *path) {
 	char resolved[PATH_MAX];
 	if (!realpath(path, resolved)) {
@@ -164,7 +161,6 @@ int fmSetRoot(const char *path) {
 	return 0;
 }
 
-/* Re-reads the tree from disk, keeping expanded folders and the selection. */
 void fmReload(void) {
 	if (!E.fm.root) return;
 
@@ -240,7 +236,6 @@ void fmGoParent(void) {
 	free(old);
 }
 
-/* Paths inside the current directory are shown relative to it. */
 static const char *fmDisplayPath(const char *path, char *cwd, size_t n) {
 	if (getcwd(cwd, n)) {
 		size_t l = strlen(cwd);
@@ -301,8 +296,6 @@ void fmResize(int delta) {
 	editorUpdateLayout();
 }
 
-/* Ctrl-E: hidden -> show + focus, shown but unfocused -> focus,
- * focused -> hide. */
 void fmToggle(void) {
 	free(E.fm.pending);
 	E.fm.pending = NULL;

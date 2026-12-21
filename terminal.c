@@ -1,6 +1,5 @@
 #include "flint.h"
 
-/* Writes to the terminal; there is nothing sensible to do if it fails. */
 void termWrite(const char *buf, int len) {
 	if (write(STDOUT_FILENO, buf, len) == -1) return;
 }
@@ -33,7 +32,6 @@ void enableRawMode(void) {
 
 	if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw) == -1) die("tcsetattr");
 
-	/* mouse reporting: button + drag events, SGR encoding */
 	termWrite("\x1b[?1002h\x1b[?1006h", 16);
 }
 
@@ -150,12 +148,7 @@ void handleSigwinch(int sig) {
 	winch_flag = 1;
 }
 
-/* Works out how the terminal is split up: vertically between the text
- * area and the bottom bars, horizontally between the sidebar and the text
- * area. E.screenrows / E.screencols are always the size available to the
- * editor. */
 void editorUpdateLayout(void) {
-	/* bottom: status bar + message bar, plus the shortcut rows if they fit */
 	E.helprows = (E.termrows >= FLINT_HELP_MIN_TERMROWS) ? FLINT_HELP_ROWS : 0;
 	E.screenrows = E.termrows - 2 - E.helprows;
 
