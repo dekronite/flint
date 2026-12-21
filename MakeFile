@@ -1,17 +1,16 @@
 CC      ?= cc
 CFLAGS  ?= -Wall -Wextra -pedantic -O2
 TARGET  := flint
+
 SRCS    := main.c terminal.c syntax.c row.c edit.c fileio.c find.c abuf.c \
            output.c input.c fm.c fm_ui.c
-OBJS    := $(SRCS:.c=.o)
 
-$(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) -o $@ $(OBJS)
+all: $(TARGET)
 
-%.o: %.c flint.h
-	$(CC) $(CFLAGS) -c -o $@ $<
+$(TARGET): $(SRCS) flint.h
+	$(CC) $(CFLAGS) $(SRCS) -o $(TARGET)
 
 clean:
-	rm -f $(OBJS) $(TARGET)
+	rm -f $(TARGET)
 
-.PHONY: clean
+.PHONY: all clean
