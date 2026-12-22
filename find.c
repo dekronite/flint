@@ -43,7 +43,7 @@ static void editorFindCallback(char *query, int key) {
 			E.rowoff = E.numrows;
 
 			saved_hl_line = current;
-			saved_hl = malloc(row->rsize);
+			saved_hl = malloc(row->rsize + 1);
 			memcpy(saved_hl, row->hl, row->rsize);
 			memset(&row->hl[match - row->render], HL_MATCH, strlen(query));
 			break;

@@ -26,7 +26,7 @@ static int is_separator(int c) {
 }
 
 void editorUpdateSyntax(erow *row) {
-	row->hl = realloc(row->hl, row->rsize);
+	row->hl = realloc(row->hl, row->rsize + 1);
 	memset(row->hl, HL_NORMAL, row->rsize);
 
 	if (E.syntax == NULL) return;
