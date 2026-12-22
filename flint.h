@@ -207,6 +207,7 @@ void editorSetStatusMessage(const char *fmt, ...);
 
 char *editorPrompt(char *prompt, int help, void (*callback)(char *, int));
 void editorMoveCursor(int key);
+void editorClampCursor(void);
 void editorProcessKeypress(void);
 
 void fmClampScroll(void);

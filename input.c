@@ -43,6 +43,14 @@ char *editorPrompt(char *prompt, int help, void (*callback)(char *, int)) {
 	}
 }
 
+void editorClampCursor(void) {
+	if (E.cy < 0) E.cy = 0;
+	if (E.cy > E.numrows) E.cy = E.numrows;
+	int rowlen = (E.cy < E.numrows) ? E.row[E.cy].size : 0;
+	if (E.cx > rowlen) E.cx = rowlen;
+	if (E.cx < 0) E.cx = 0;
+}
+
 void editorMoveCursor(int key) {
 	erow *row = (E.cy >= E.numrows) ? NULL : &E.row[E.cy];
 
@@ -158,8 +166,9 @@ void editorProcessKeypress(void) {
 					if (E.cy > E.numrows) E.cy = E.numrows;
 				}
 
+				editorClampCursor();
 				int times = E.screenrows;
-				while (times--)
+				while (times-- > 0)
 					editorMoveCursor(c == PAGE_UP ? ARROW_UP : ARROW_DOWN);
 			}
 			break;
@@ -180,5 +189,6 @@ void editorProcessKeypress(void) {
 			break;
 	}
 
+	editorClampCursor();
 	quit_times = FLINT_QUIT_TIMES;
 }

@@ -273,6 +273,15 @@ void editorDrawHelpBar(struct abuf *ab) {
 }
 
 void editorRefreshScreen(void) {
+	if (E.termrows < 4 || E.termcols < 16) {
+		struct abuf small = ABUF_INIT;
+		abAppendStr(&small, "\x1b[?25l\x1b[2J\x1b[H");
+		abAppendText(&small, "Terminal too small", E.termcols);
+		termWrite(small.b, small.len);
+		abFree(&small);
+		return;
+	}
+
 	editorScroll();
 	fmClampScroll();
 

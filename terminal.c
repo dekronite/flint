@@ -151,6 +151,7 @@ void handleSigwinch(int sig) {
 void editorUpdateLayout(void) {
 	E.helprows = (E.termrows >= FLINT_HELP_MIN_TERMROWS) ? FLINT_HELP_ROWS : 0;
 	E.screenrows = E.termrows - 2 - E.helprows;
+	if (E.screenrows < 1) E.screenrows = 1;
 
 	if (E.fm.visible && E.termcols < FM_MIN_WIDTH + FM_MIN_EDITOR_COLS + 1) {
 		E.fm.visible = 0;
@@ -170,7 +171,7 @@ void editorUpdateLayout(void) {
 
 void editorHandleResize(void) {
 	struct winsize ws;
-	if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1 || ws.ws_col == 0) return;
+	if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1 || ws.ws_col == 0 || ws.ws_row == 0) return;
 	E.termrows = ws.ws_row;
 	E.termcols = ws.ws_col;
 	editorUpdateLayout();
