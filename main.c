@@ -48,6 +48,17 @@ void initEditor(void) {
 	editorUpdateLayout();
 }
 
+static int inputPending(void) {
+	struct pollfd p = { STDIN_FILENO, POLLIN, 0 };
+	return poll(&p, 1, 0) > 0;
+}
+
+static long long nowMs(void) {
+	struct timespec ts;
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	return ts.tv_sec * 1000LL + ts.tv_nsec / 1000000;
+}
+
 int main(int argc, char *argv[]) {
 	enableRawMode();
 	initEditor();
@@ -59,8 +70,13 @@ int main(int argc, char *argv[]) {
 		editorUpdateLayout();
 	}
 
+	long long last = 0;
 	while (1) {
-		editorRefreshScreen();
+		long long now = nowMs();
+		if (!inputPending() || now - last > 100) {
+			editorRefreshScreen();
+			last = now;
+		}
 		editorProcessKeypress();
 	}
 
