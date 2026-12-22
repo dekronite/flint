@@ -1,8 +1,6 @@
 #ifndef FLINT_H
 #define FLINT_H
 
-/*** includes ***/
-
 #define _DEFAULT_SOURCE
 #define _BSD_SOURCE
 #define _GNU_SOURCE
@@ -24,8 +22,6 @@
 #include <termios.h>
 #include <time.h>
 #include <unistd.h>
-
-/*** defines ***/
 
 #define FLINT_VERSION "0.0.1"
 #define FLINT_TAB_STOP 8
@@ -79,8 +75,6 @@ enum helpContext {
 
 #define HL_HIGHLIGHT_NUMBERS (1<<0)
 #define HL_HIGHLIGHT_STRINGS (1<<1)
-
-/*** data ***/
 
 struct editorSyntax {
 	char *filetype;
@@ -160,9 +154,6 @@ struct abuf {
 extern struct editorConfig E;
 extern volatile sig_atomic_t winch_flag;
 
-/*** prototypes ***/
-
-/* terminal.c: terminal & layout */
 void termWrite(const char *buf, int len);
 void die(const char *s);
 void disableRawMode(void);
@@ -174,12 +165,10 @@ void handleSigwinch(int sig);
 void editorUpdateLayout(void);
 void editorHandleResize(void);
 
-/* syntax.c: syntax highlighting */
 void editorUpdateSyntax(erow *row);
 int editorSyntaxToColor(int hl);
 void editorSelectSyntaxHighlight(void);
 
-/* row.c: row operations */
 int editorRowCxToRx(erow *row, int cx);
 int editorRowRxToCx(erow *row, int rx);
 void editorUpdateRow(erow *row);
@@ -190,30 +179,24 @@ void editorRowInsertChar(erow *row, int at, int c);
 void editorRowAppendString(erow *row, char *s, size_t len);
 void editorRowDelChar(erow *row, int at);
 
-/* edit.c: editing */
 void editorInsertChar(int c);
 void editorInsertNewline(void);
 void editorDelChar(void);
 
-/* fileio.c: file i/o */
 void editorClearBuffer(void);
 void editorUpdateAbsPath(void);
 int editorOpen(char *filename);
 void editorSave(void);
 
-/* find.c: find */
 void editorFind(void);
 
-/* replace.c: search and replace */
 void editorReplace(void);
 
-/* abuf.c: append buffer */
 void abAppend(struct abuf *ab, const char *s, int len);
 void abAppendStr(struct abuf *ab, const char *s);
 void abFree(struct abuf *ab);
 int abAppendText(struct abuf *ab, const char *s, int maxcols);
 
-/* output.c: screen output */
 void editorScroll(void);
 void editorDrawRows(struct abuf *ab);
 void editorDrawStatusBar(struct abuf *ab);
@@ -222,12 +205,10 @@ void editorDrawHelpBar(struct abuf *ab);
 void editorRefreshScreen(void);
 void editorSetStatusMessage(const char *fmt, ...);
 
-/* input.c: keyboard input */
 char *editorPrompt(char *prompt, int help, void (*callback)(char *, int));
 void editorMoveCursor(int key);
 void editorProcessKeypress(void);
 
-/* fm.c: file manager: tree & actions */
 void fmClampScroll(void);
 void fmEnsureVisible(void);
 void fmExpand(int idx);
@@ -240,12 +221,10 @@ void fmActivate(int idx);
 void fmResize(int delta);
 void fmToggle(void);
 
-/* fm_ui.c: file manager: drawing, keys & mouse */
 void fmDrawRow(struct abuf *ab, int y);
 void fmProcessKey(int c);
 void fmHandleMouse(void);
 
-/* main.c: init */
 void initEditor(void);
 
 #endif

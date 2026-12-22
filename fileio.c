@@ -38,8 +38,6 @@ void editorUpdateAbsPath(void) {
 	}
 }
 
-/* Returns 0 on success, -1 if the file couldn't be opened (the current
- * buffer is left untouched in that case). */
 int editorOpen(char *filename) {
 	FILE *fp = fopen(filename, "r");
 	if (!fp) return -1;
