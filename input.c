@@ -14,7 +14,7 @@ char *editorPrompt(char *prompt, int help, void (*callback)(char *, int)) {
 		editorRefreshScreen();
 
 		int c = editorReadKey();
-		if (c == MOUSE_EVENT) continue;
+		if (c == MOUSE_EVENT || c == IGNORED_KEY) continue;
 		if (c == DEL_KEY || c == CTRL_KEY('h') || c == BACKSPACE) {
 			if (buflen != 0) buf[--buflen] = '\0';
 		} else if (c == '\x1b') {
@@ -30,7 +30,7 @@ char *editorPrompt(char *prompt, int help, void (*callback)(char *, int)) {
 				if (callback) callback(buf, c);
 				return buf;
 			}
-		} else if (!iscntrl(c) && c < 128) {
+		} else if (c >= 32 && c < 256 && c != 127) {
 			if (buflen == bufsize - 1) {
 				bufsize *= 2;
 				buf = realloc(buf, bufsize);
@@ -182,10 +182,11 @@ void editorProcessKeypress(void) {
 
 		case CTRL_KEY('l'):
 		case '\x1b':
+		case IGNORED_KEY:
 			break;
 
 		default:
-			editorInsertChar(c);
+			if (c == '\t' || (c >= 32 && c < 256)) editorInsertChar(c);
 			break;
 	}
 

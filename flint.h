@@ -51,7 +51,8 @@ enum editorKey {
 	END_KEY,
 	PAGE_UP,
 	PAGE_DOWN,
-	MOUSE_EVENT
+	MOUSE_EVENT,
+	IGNORED_KEY
 };
 
 enum editorHighlight {

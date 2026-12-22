@@ -47,68 +47,70 @@ int editorReadKey(void) {
 		}
 	}
 
-	if (c == '\x1b') {
-		char seq[3];
+	if (c != '\x1b') return (unsigned char)c;
 
-		if (read(STDIN_FILENO, &seq[0], 1) != 1) return '\x1b';
-		if (read(STDIN_FILENO, &seq[1], 1) != 1) return '\x1b';
+	char first;
+	if (read(STDIN_FILENO, &first, 1) != 1) return '\x1b';
 
-		if (seq[0] == '[') {
-			if (seq[1] == '<') {
-				char mbuf[32];
-				int mi = 0;
-				char mfinal = 0;
-				while (mi < (int)sizeof(mbuf) - 1) {
-					if (read(STDIN_FILENO, &mbuf[mi], 1) != 1) break;
-					if (mbuf[mi] == 'M' || mbuf[mi] == 'm') {
-						mfinal = mbuf[mi];
-						break;
-					}
-					mi++;
-				}
-				mbuf[mi] = '\0';
-				int mb, mx, my;
-				if (!mfinal || sscanf(mbuf, "%d;%d;%d", &mb, &mx, &my) != 3)
-					return '\x1b';
-				E.mouse_b = mb;
-				E.mouse_x = mx;
-				E.mouse_y = my;
-				E.mouse_press = (mfinal == 'M');
-				return MOUSE_EVENT;
-			} else if (seq[1] >= '0' && seq[1] <= '9') {
-				if (read(STDIN_FILENO, &seq[2], 1) != 1) return '\x1b';
-				if (seq[2] == '~') {
-					switch (seq[1]) {
-						case '1': return HOME_KEY;
-						case '3': return DEL_KEY;
-						case '4': return END_KEY;
-						case '5': return PAGE_UP;
-						case '6': return PAGE_DOWN;
-						case '7': return HOME_KEY;
-						case '8': return END_KEY;
-					}
-				}
-			} else {
-				switch (seq[1]) {
-					case 'A': return ARROW_UP;
-					case 'B': return ARROW_DOWN;
-					case 'C': return ARROW_RIGHT;
-					case 'D': return ARROW_LEFT;
-					case 'H': return HOME_KEY;
-					case 'F': return END_KEY;
-				}
-			}
-		} else if (seq[0] == 'O') {
-			switch (seq[1]) {
-				case 'H': return HOME_KEY;
-				case 'F': return END_KEY;
-			}
+	if (first == 'O') {
+		char f;
+		if (read(STDIN_FILENO, &f, 1) != 1) return '\x1b';
+		switch (f) {
+			case 'A': return ARROW_UP;
+			case 'B': return ARROW_DOWN;
+			case 'C': return ARROW_RIGHT;
+			case 'D': return ARROW_LEFT;
+			case 'H': return HOME_KEY;
+			case 'F': return END_KEY;
 		}
-
-		return '\x1b';
-	} else {
-		return c;
+		return IGNORED_KEY;
 	}
+	if (first != '[') return IGNORED_KEY;
+
+	char buf[32];
+	int n = 0;
+	char final = 0;
+	while (n < (int)sizeof(buf) - 1) {
+		char ch;
+		if (read(STDIN_FILENO, &ch, 1) != 1) return IGNORED_KEY;
+		buf[n++] = ch;
+		if (ch >= 0x40 && ch <= 0x7e) {
+			final = ch;
+			break;
+		}
+	}
+	buf[n] = '\0';
+	if (!final) return IGNORED_KEY;
+
+	if (buf[0] == '<') {
+		int mb, mx, my;
+		if ((final != 'M' && final != 'm') ||
+				sscanf(buf + 1, "%d;%d;%d", &mb, &mx, &my) != 3)
+			return IGNORED_KEY;
+		E.mouse_b = mb;
+		E.mouse_x = mx;
+		E.mouse_y = my;
+		E.mouse_press = (final == 'M');
+		return MOUSE_EVENT;
+	}
+
+	switch (final) {
+		case 'A': return ARROW_UP;
+		case 'B': return ARROW_DOWN;
+		case 'C': return ARROW_RIGHT;
+		case 'D': return ARROW_LEFT;
+		case 'H': return HOME_KEY;
+		case 'F': return END_KEY;
+		case '~':
+			switch (atoi(buf)) {
+				case 1: case 7: return HOME_KEY;
+				case 3: return DEL_KEY;
+				case 4: case 8: return END_KEY;
+				case 5: return PAGE_UP;
+				case 6: return PAGE_DOWN;
+			}
+	}
+	return IGNORED_KEY;
 }
 
 int getCursorPosition(int *rows, int *cols) {
