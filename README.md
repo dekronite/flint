@@ -22,7 +22,9 @@
 - Syntax highlighting for C, C++, and header files
 - Muted 256-colour theme with pill-style status bar
 - Incremental search with match highlighting
+- UTF-8 text with correct cursor movement, wide characters and combining marks
 - Tab rendering with an 8-column tab stop
+- Saves through a temporary file, so a failed write never truncates your file
 - Unsaved-change protection when quitting or switching files
 
 ## Build
@@ -54,8 +56,9 @@ Open a file:
 ./flint path/to/file
 ```
 
-If the file does not exist, Flint exits with an error. Start with an empty
-buffer and save it to create a new file.
+If the file does not exist, Flint opens an empty buffer with that name and
+creates the file when you save. Giving a directory opens the explorer there.
+With no argument the explorer opens in the current directory.
 
 ## Controls
 
@@ -140,7 +143,8 @@ numbers, and C/C++ keywords and types.
 - No undo, redo, cut, copy, or paste
 - Single-file editing only
 - Saving under a new name does not ask before overwriting an existing file
-- Multibyte UTF-8 text is handled byte by byte
+- Invalid UTF-8 bytes are shown as `?` and written back unchanged
+- Terminals smaller than 16x4 only show a "Terminal too small" notice
 - CRLF files are saved with LF endings
 - No configuration file
 - Designed for Linux/POSIX terminals
