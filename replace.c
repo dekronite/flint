@@ -18,8 +18,8 @@ static void rowReplace(erow *row, int at, int len, const char *s, int slen) {
 static void showMatch(erow *row, int cx, int len) {
 	E.cy = row->idx;
 	E.cx = cx;
-	int rs = editorRowCxToRx(row, cx);
-	int re = editorRowCxToRx(row, cx + len);
+	int rs = editorRowCxToRidx(row, cx);
+	int re = editorRowCxToRidx(row, cx + len);
 	memset(&row->hl[rs], HL_MATCH, re - rs);
 }
 

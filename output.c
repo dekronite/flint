@@ -20,6 +20,60 @@ void editorScroll(void) {
 	}
 }
 
+static void editorDrawRowText(struct abuf *ab, erow *row) {
+	int col = 0, j = 0, current_color = -1;
+	int limit = E.coloff + E.screencols;
+
+	while (j < row->rsize && col < limit) {
+		int len = utf8CharLen(&row->render[j], row->rsize - j);
+		int w = utf8CharWidth(&row->render[j], len);
+		unsigned char ch = row->render[j];
+
+		if (col + w <= E.coloff) {
+			j += len;
+			col += w;
+			continue;
+		}
+		if (col < E.coloff || col + w > limit) {
+			int visible = (col < E.coloff) ? col + w - E.coloff : limit - col;
+			while (visible-- > 0) abAppend(ab, " ", 1);
+			j += len;
+			col += w;
+			continue;
+		}
+
+		if (len == 1 && (ch < 32 || ch == 127 || ch >= 0x80)) {
+			char sym = (ch <= 26) ? '@' + ch : '?';
+			abAppend(ab, "\x1b[7m", 4);
+			abAppend(ab, &sym, 1);
+			abAppend(ab, "\x1b[m", 3);
+			if (current_color != -1) {
+				char buf[16];
+				int clen = snprintf(buf, sizeof(buf), "\x1b[38;5;%dm", current_color);
+				abAppend(ab, buf, clen);
+			}
+		} else if (row->hl[j] == HL_NORMAL) {
+			if (current_color != -1) {
+				abAppend(ab, "\x1b[39m", 5);
+				current_color = -1;
+			}
+			abAppend(ab, &row->render[j], len);
+		} else {
+			int color = editorSyntaxToColor(row->hl[j]);
+			if (color != current_color) {
+				current_color = color;
+				char buf[16];
+				int clen = snprintf(buf, sizeof(buf), "\x1b[38;5;%dm", color);
+				abAppend(ab, buf, clen);
+			}
+			abAppend(ab, &row->render[j], len);
+		}
+		j += len;
+		col += w;
+	}
+	abAppend(ab, "\x1b[39m", 5);
+}
+
 void editorDrawRows(struct abuf *ab) {
 	int y;
 	for (y = 0; y < E.screenrows; y++) {
@@ -45,42 +99,7 @@ void editorDrawRows(struct abuf *ab) {
 				abAppendStr(ab, "\x1b[38;5;240m~\x1b[39m");
 			}
 		} else {
-			int len = E.row[filerow].rsize - E.coloff;
-			if (len < 0) len = 0;
-			if (len > E.screencols) len = E.screencols;
-			char *c = &E.row[filerow].render[E.coloff];
-			unsigned char *hl = &E.row[filerow].hl[E.coloff];
-			int current_color = -1;
-			int j;
-			for (j = 0; j < len; j++) {
-				if (iscntrl(c[j])) {
-					char sym = (c[j] <= 26) ? '@' + c[j] : '?';
-					abAppend(ab, "\x1b[7m", 4);
-					abAppend(ab, &sym, 1);
-					abAppend(ab, "\x1b[m", 3);
-					if (current_color != -1) {
-						char buf[16];
-						int clen = snprintf(buf, sizeof(buf), "\x1b[38;5;%dm", current_color);
-						abAppend(ab, buf, clen);
-					}
-				} else if (hl[j] == HL_NORMAL) {
-					if (current_color != -1) {
-						abAppend(ab, "\x1b[39m", 5);
-						current_color = -1;
-					}
-					abAppend(ab, &c[j], 1);
-				} else {
-					int color = editorSyntaxToColor(hl[j]);
-					if (color != current_color) {
-						current_color = color;
-						char buf[16];
-						int clen = snprintf(buf, sizeof(buf), "\x1b[38;5;%dm", color);
-						abAppend(ab, buf, clen);
-					}
-					abAppend(ab, &c[j], 1);
-				}
-			}
-			abAppend(ab, "\x1b[39m", 5);
+			editorDrawRowText(ab, &E.row[filerow]);
 		}
 
 		abAppend(ab, "\x1b[K", 3);

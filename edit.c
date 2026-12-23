@@ -29,8 +29,11 @@ void editorDelChar(void) {
 
 	erow *row = &E.row[E.cy];
 	if (E.cx > 0) {
-		editorRowDelChar(row, E.cx - 1);
-		E.cx--;
+		int start = editorRowPrevCx(row, E.cx);
+		while (E.cx > start) {
+			editorRowDelChar(row, E.cx - 1);
+			E.cx--;
+		}
 	} else {
 		E.cx = E.row[E.cy - 1].size;
 		editorRowAppendString(&E.row[E.cy - 1], row->chars, row->size);

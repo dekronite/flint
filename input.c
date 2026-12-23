@@ -16,7 +16,10 @@ char *editorPrompt(char *prompt, int help, void (*callback)(char *, int)) {
 		int c = editorReadKey();
 		if (c == MOUSE_EVENT || c == IGNORED_KEY) continue;
 		if (c == DEL_KEY || c == CTRL_KEY('h') || c == BACKSPACE) {
-			if (buflen != 0) buf[--buflen] = '\0';
+			if (buflen != 0) {
+				do buflen--; while (buflen && UTF8_CONT(buf[buflen]));
+				buf[buflen] = '\0';
+			}
 		} else if (c == '\x1b') {
 			E.help_ctx = HELP_EDITOR;
 			editorSetStatusMessage("");
@@ -56,44 +59,46 @@ void editorMoveCursor(int key) {
 
 	switch (key) {
 		case ARROW_LEFT:
-			if (E.cx != 0) {
-				E.cx--;
+			E.wantrx = -1;
+			if (E.cx != 0 && row) {
+				E.cx = editorRowPrevCx(row, E.cx);
 			} else if (E.cy > 0) {
 				E.cy--;
 				E.cx = E.row[E.cy].size;
 			}
 			break;
 		case ARROW_RIGHT:
+			E.wantrx = -1;
 			if (row && E.cx < row->size) {
-				E.cx++;
+				E.cx += utf8CharLen(&row->chars[E.cx], row->size - E.cx);
 			} else if (row && E.cx == row->size) {
 				E.cy++;
 				E.cx = 0;
 			}
 			break;
 		case ARROW_UP:
-			if (E.cy != 0) {
-				E.cy--;
-			}
-			break;
 		case ARROW_DOWN:
-			if (E.cy < E.numrows) {
+			if (E.wantrx < 0) E.wantrx = row ? editorRowCxToRx(row, E.cx) : 0;
+			if (key == ARROW_UP) {
+				if (E.cy != 0) E.cy--;
+			} else if (E.cy < E.numrows) {
 				E.cy++;
 			}
+			row = (E.cy >= E.numrows) ? NULL : &E.row[E.cy];
+			E.cx = row ? editorRowRxToCx(row, E.wantrx) : 0;
 			break;
 	}
 
-	row = (E.cy >= E.numrows) ? NULL : &E.row[E.cy];
-	int rowlen = row ? row->size : 0;
-	if (E.cx > rowlen) {
-		E.cx = rowlen;
-	}
+	editorClampCursor();
 }
 
 void editorProcessKeypress(void) {
 	static int quit_times = FLINT_QUIT_TIMES;
 
 	int c = editorReadKey();
+
+	if (c != ARROW_UP && c != ARROW_DOWN && c != PAGE_UP && c != PAGE_DOWN)
+		E.wantrx = -1;
 
 	if (c == MOUSE_EVENT) {
 		fmHandleMouse();
@@ -159,6 +164,8 @@ void editorProcessKeypress(void) {
 		case PAGE_UP:
 		case PAGE_DOWN:
 			{
+				if (E.wantrx < 0)
+					E.wantrx = (E.cy < E.numrows) ? editorRowCxToRx(&E.row[E.cy], E.cx) : 0;
 				if (c == PAGE_UP) {
 					E.cy = E.rowoff;
 				} else if (c == PAGE_DOWN) {

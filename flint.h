@@ -29,6 +29,7 @@
 #define FLINT_QUIT_TIMES 3
 
 #define CTRL_KEY(k) ((k) & 0x1f)
+#define UTF8_CONT(c) (((unsigned char)(c) & 0xC0) == 0x80)
 
 #define FM_TOGGLE_KEY CTRL_KEY('e')
 #define FM_DEFAULT_WIDTH 28
@@ -123,6 +124,7 @@ struct fmState {
 struct editorConfig {
 	int cx, cy;
 	int rx;
+	int wantrx;
 	int rowoff;
 	int coloff;
 	int screenrows;
@@ -173,6 +175,11 @@ void editorSelectSyntaxHighlight(void);
 
 int editorRowCxToRx(erow *row, int cx);
 int editorRowRxToCx(erow *row, int rx);
+int editorRowCxToRidx(erow *row, int cx);
+int editorRowRidxToRx(erow *row, int ridx);
+int editorRowPrevCx(erow *row, int cx);
+int utf8CharLen(const char *s, int avail);
+int utf8CharWidth(const char *s, int len);
 void editorUpdateRow(erow *row);
 void editorInsertRow(int at, char *s, size_t len);
 void editorFreeRow(erow *row);

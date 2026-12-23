@@ -22,6 +22,7 @@ static struct editorSyntax HLDB[] = {
 #define HLDB_ENTRIES (sizeof(HLDB) / sizeof(HLDB[0]))
 
 static int is_separator(int c) {
+	c &= 0xFF;
 	return isspace(c) || c == '\0' || strchr(",.()+-/*=~%<>[];", c) != NULL;
 }
 
@@ -47,7 +48,7 @@ void editorUpdateSyntax(erow *row) {
 
 	int i = 0;
 	while (i < row->rsize) {
-		char c = row->render[i];
+		unsigned char c = row->render[i];
 		unsigned char prev_hl = (i > 0) ? row->hl[i - 1] : HL_NORMAL;
 
 		if (scs_len && !in_string && !in_comment) {
