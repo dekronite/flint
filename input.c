@@ -152,6 +152,7 @@ void editorProcessKeypress(void) {
 			editorRedo();
 			break;
 
+		case 0x1f:
 		case CTRL_KEY('f'):
 			editorFind();
 			break;
