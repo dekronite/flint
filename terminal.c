@@ -4,16 +4,26 @@ void termWrite(const char *buf, int len) {
 	if (write(STDOUT_FILENO, buf, len) == -1) return;
 }
 
-void die(const char *s) {
-	termWrite("\x1b[2J", 4);
-	termWrite("\x1b[H", 3);
+#define TERM_ENTER "\x1b[?1049h\x1b[?1002h\x1b[?1006h"
+#define TERM_LEAVE "\x1b[?1006l\x1b[?1002l\x1b[?25h\x1b[?1049l"
 
+void die(const char *s) {
+	int e = errno;
+	termWrite(TERM_LEAVE, sizeof TERM_LEAVE - 1);
+	errno = e;
 	perror(s);
 	exit(1);
 }
 
+static void handleFatalSignal(int sig) {
+	termWrite(TERM_LEAVE, sizeof TERM_LEAVE - 1);
+	tcsetattr(STDIN_FILENO, TCSAFLUSH, &E.orig_termios);
+	signal(sig, SIG_DFL);
+	raise(sig);
+}
+
 void disableRawMode(void) {
-	termWrite("\x1b[?1006l\x1b[?1002l", 16);
+	termWrite(TERM_LEAVE, sizeof TERM_LEAVE - 1);
 	if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &E.orig_termios) == -1)
 		die("tcsetattr");
 }
@@ -32,7 +42,15 @@ void enableRawMode(void) {
 
 	if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw) == -1) die("tcsetattr");
 
-	termWrite("\x1b[?1002h\x1b[?1006h", 16);
+	struct sigaction sa;
+	sa.sa_handler = handleFatalSignal;
+	sigemptyset(&sa.sa_mask);
+	sa.sa_flags = 0;
+	sigaction(SIGTERM, &sa, NULL);
+	sigaction(SIGHUP, &sa, NULL);
+	sigaction(SIGQUIT, &sa, NULL);
+
+	termWrite(TERM_ENTER, sizeof TERM_ENTER - 1);
 }
 
 int editorReadKey(void) {

@@ -128,8 +128,6 @@ void editorProcessKeypress(void) {
 				quit_times--;
 				return;
 			}
-			termWrite("\x1b[2J", 4);
-			termWrite("\x1b[H", 3);
 			exit(0);
 			break;
 
