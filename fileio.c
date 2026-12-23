@@ -126,11 +126,31 @@ static int saveAtomic(const char *path, const char *buf, int len) {
 	return 0;
 }
 
+static int confirmOverwrite(const char *name) {
+	if (access(name, F_OK) != 0) return 1;
+	E.help_ctx = HELP_OVERWRITE;
+	editorSetStatusMessage("%.40s exists. Overwrite? (y/n)", name);
+	int answer = -1;
+	while (answer < 0) {
+		editorRefreshScreen();
+		int c = editorReadKey();
+		if (c == 'y' || c == 'Y') answer = 1;
+		else if (c == 'n' || c == 'N' || c == '\x1b') answer = 0;
+	}
+	E.help_ctx = HELP_EDITOR;
+	return answer;
+}
+
 void editorSave(void) {
 	char *newname = NULL;
 	if (E.filename == NULL) {
 		newname = editorPrompt("Save as: %s", HELP_PROMPT, NULL);
 		if (newname == NULL) {
+			editorSetStatusMessage("Save aborted");
+			return;
+		}
+		if (!confirmOverwrite(newname)) {
+			free(newname);
 			editorSetStatusMessage("Save aborted");
 			return;
 		}

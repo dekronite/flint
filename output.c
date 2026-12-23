@@ -203,6 +203,10 @@ static const struct helpItem helpPrompt[] = {
 	{"Enter", "Accept"},     {"Esc", "Cancel"},
 };
 
+static const struct helpItem helpOverwrite[] = {
+	{"Y", "Overwrite"},      {"N", "Cancel"},
+};
+
 static const struct helpItem helpAsk[] = {
 	{"Y", "Yes"},            {"N", "No"},
 	{"A", "All"},            {"Esc", "Stop"},
@@ -252,6 +256,10 @@ void editorDrawHelpBar(struct abuf *ab) {
 		case HELP_EXPLORER:
 			items = helpExplorer;
 			n = HELP_COUNT(helpExplorer);
+			break;
+		case HELP_OVERWRITE:
+			items = helpOverwrite;
+			n = HELP_COUNT(helpOverwrite);
 			break;
 		case HELP_REPLACE_ASK:
 			items = helpAsk;
