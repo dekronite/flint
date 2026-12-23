@@ -63,8 +63,21 @@ static long long nowMs(void) {
 int main(int argc, char *argv[]) {
 	enableRawMode();
 	initEditor();
-	if (argc >= 2) {
-		if (editorOpen(argv[1]) == -1) die("fopen");
+	struct stat st;
+	if (argc >= 2 && stat(argv[1], &st) == 0 && S_ISDIR(st.st_mode)) {
+		fmSetRoot(argv[1]);
+		E.fm.visible = 1;
+		E.fm.focused = 1;
+		editorUpdateLayout();
+	} else if (argc >= 2) {
+		if (editorOpen(argv[1]) == -1) {
+			if (errno != ENOENT) die(argv[1]);
+			free(E.filename);
+			E.filename = strdup(argv[1]);
+			editorUpdateAbsPath();
+			editorSelectSyntaxHighlight();
+			editorSetStatusMessage("New file");
+		}
 	} else {
 		E.fm.visible = 1;
 		E.fm.focused = 1;
