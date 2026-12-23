@@ -64,35 +64,94 @@ int editorOpen(char *filename) {
 	return 0;
 }
 
+static int writeAll(int fd, const char *buf, int len) {
+	while (len > 0) {
+		ssize_t n = write(fd, buf, len);
+		if (n == -1) {
+			if (errno == EINTR) continue;
+			return -1;
+		}
+		buf += n;
+		len -= n;
+	}
+	return 0;
+}
+
+static int saveAtomic(const char *path, const char *buf, int len) {
+	char target[PATH_MAX];
+	if (!realpath(path, target)) {
+		if (errno != ENOENT) return -1;
+		if (strlen(path) >= sizeof target) {
+			errno = ENAMETOOLONG;
+			return -1;
+		}
+		strcpy(target, path);
+	}
+
+	struct stat st;
+	mode_t mode = 0644;
+	int exists = stat(target, &st) == 0;
+	if (exists) {
+		if (S_ISDIR(st.st_mode)) {
+			errno = EISDIR;
+			return -1;
+		}
+		mode = st.st_mode & 07777;
+	}
+
+	char tmp[PATH_MAX + 16];
+	if (snprintf(tmp, sizeof tmp, "%s.flint-XXXXXX", target) >= (int)sizeof tmp) {
+		errno = ENAMETOOLONG;
+		return -1;
+	}
+	int fd = mkstemp(tmp);
+	if (fd == -1) return -1;
+
+	if (fchmod(fd, mode) == -1 || writeAll(fd, buf, len) == -1 ||
+		fsync(fd) == -1) {
+		int e = errno;
+		close(fd);
+		unlink(tmp);
+		errno = e;
+		return -1;
+	}
+	if (close(fd) == -1 || rename(tmp, target) == -1) {
+		int e = errno;
+		unlink(tmp);
+		errno = e;
+		return -1;
+	}
+	return 0;
+}
+
 void editorSave(void) {
+	char *newname = NULL;
 	if (E.filename == NULL) {
-		E.filename = editorPrompt("Save as: %s", HELP_PROMPT, NULL);
-		if (E.filename == NULL) {
+		newname = editorPrompt("Save as: %s", HELP_PROMPT, NULL);
+		if (newname == NULL) {
 			editorSetStatusMessage("Save aborted");
 			return;
 		}
-		editorSelectSyntaxHighlight();
 	}
 
 	int len;
 	char *buf = editorRowsToString(&len);
+	int rc = saveAtomic(newname ? newname : E.filename, buf, len);
+	int err = errno;
+	free(buf);
 
-	int fd = open(E.filename, O_RDWR | O_CREAT, 0644);
-	if (fd != -1) {
-		if (ftruncate(fd, len) != -1) {
-			if (write(fd, buf, len) == len) {
-				close(fd);
-				free(buf);
-				E.dirty = 0;
-				editorUpdateAbsPath();
-				if (E.fm.visible) fmReload();
-				editorSetStatusMessage("%d bytes written to disk", len);
-				return;
-			}
-		}
-		close(fd);
+	if (rc == -1) {
+		free(newname);
+		editorSetStatusMessage("Can't save! I/O error: %s", strerror(err));
+		return;
 	}
 
-	free(buf);
-	editorSetStatusMessage("Can't save! I/O error: %s", strerror(errno));
+	if (newname) {
+		E.filename = newname;
+		editorSelectSyntaxHighlight();
+	}
+	E.dirty = 0;
+	editorUpdateAbsPath();
+	if (E.fm.visible) fmReload();
+	editorSetStatusMessage("%d bytes written to disk", len);
 }
