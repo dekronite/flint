@@ -16,6 +16,7 @@
 ## Features
 
 - Nano-style shortcut bar at the bottom that always shows the available keys
+- Undo and redo, with typing grouped into sensible steps
 - Search and replace, with a prompt for every match or replace-all
 - File explorer sidebar with icons, folding, resizing and hidden-file toggle
 - Mouse support: click, scroll, and drag the sidebar border to resize it
@@ -64,8 +65,10 @@ With no argument the explorer opens in the current directory.
 
 | Key | Action |
 | --- | --- |
-| `Ctrl-S` | Save the current file (asks for a name if it has none) |
-| `Ctrl-F` | Search for text |
+| `Ctrl-S` | Save the current file (asks for a name if it has none, and before overwriting an existing file) |
+| `Ctrl-F` or `Ctrl-/` | Search for text |
+| `Ctrl-Z` | Undo |
+| `Ctrl-Y` | Redo |
 | `Ctrl-\` | Search and replace |
 | `Ctrl-E` | Show, focus, or hide the file explorer |
 | `Ctrl-Q` | Quit (four presses are required with unsaved changes) |
@@ -140,9 +143,8 @@ numbers, and C/C++ keywords and types.
 
 ## Current limitations
 
-- No undo, redo, cut, copy, or paste
+- No cut, copy, or paste commands (use your terminal's paste)
 - Single-file editing only
-- Saving under a new name does not ask before overwriting an existing file
 - Invalid UTF-8 bytes are shown as `?` and written back unchanged
 - Terminals smaller than 16x4 only show a "Terminal too small" notice
 - CRLF files are saved with LF endings
