@@ -26,6 +26,11 @@ static void editorFindCallback(char *query, int key) {
 		direction = 1;
 	}
 
+	if (query[0] == '\0') {
+		last_match = -1;
+		return;
+	}
+
 	if (last_match == -1) direction = 1;
 	int current = last_match;
 	int i;
