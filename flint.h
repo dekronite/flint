@@ -184,6 +184,7 @@ void editorUpdateRow(erow *row);
 void editorInsertRow(int at, char *s, size_t len);
 void editorFreeRow(erow *row);
 void editorDelRow(int at);
+void editorRowSplice(erow *row, int at, int dellen, const char *s, int slen);
 void editorRowInsertChar(erow *row, int at, int c);
 void editorRowAppendString(erow *row, char *s, size_t len);
 void editorRowDelChar(erow *row, int at);
@@ -236,5 +237,21 @@ void fmProcessKey(int c);
 void fmHandleMouse(void);
 
 void initEditor(void);
+
+
+enum { UNDO_OTHER, UNDO_TYPE, UNDO_SPACE, UNDO_BACK };
+
+void undoReset(void);
+void undoMarkSaved(void);
+void undoBegin(int kind);
+void undoEnd(void);
+void undoGroupBegin(void);
+void undoGroupEnd(void);
+void undoRecordSplice(int y, int pos, const char *old, int oldlen,
+					  const char *new, int newlen);
+void undoRecordInsRow(int y, const char *s, int len);
+void undoRecordDelRow(int y, const char *s, int len);
+void editorUndo(void);
+void editorRedo(void);
 
 #endif

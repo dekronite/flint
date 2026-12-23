@@ -160,6 +160,7 @@ void editorInsertRow(int at, char *s, size_t len) {
 
 	E.numrows++;
 	E.dirty++;
+	undoRecordInsRow(at, s, len);
 }
 
 void editorFreeRow(erow *row) {
@@ -170,6 +171,7 @@ void editorFreeRow(erow *row) {
 
 void editorDelRow(int at) {
 	if (at < 0 || at >= E.numrows) return;
+	undoRecordDelRow(at, E.row[at].chars, E.row[at].size);
 	editorFreeRow(&E.row[at]);
 	memmove(&E.row[at], &E.row[at + 1], sizeof(erow) * (E.numrows - at - 1));
 	for (int j = at; j < E.numrows - 1; j++) E.row[j].idx--;
@@ -177,29 +179,37 @@ void editorDelRow(int at) {
 	E.dirty++;
 }
 
-void editorRowInsertChar(erow *row, int at, int c) {
-	if (at < 0 || at > row->size) at = row->size;
-	row->chars = realloc(row->chars, row->size + 2);
-	memmove(&row->chars[at + 1], &row->chars[at], row->size - at + 1);
-	row->size++;
-	row->chars[at] = c;
+void editorRowSplice(erow *row, int at, int dellen, const char *s, int slen) {
+	if (at < 0) at = 0;
+	if (at > row->size) at = row->size;
+	if (dellen < 0) dellen = 0;
+	if (dellen > row->size - at) dellen = row->size - at;
+
+	int newsize = row->size - dellen + slen;
+	if (newsize > row->size) {
+		char *p = realloc(row->chars, newsize + 1);
+		if (!p) return;
+		row->chars = p;
+	}
+	undoRecordSplice(row->idx, at, row->chars + at, dellen, s, slen);
+	memmove(row->chars + at + slen, row->chars + at + dellen,
+			row->size - at - dellen + 1);
+	memcpy(row->chars + at, s, slen);
+	row->size = newsize;
 	editorUpdateRow(row);
 	E.dirty++;
 }
 
+void editorRowInsertChar(erow *row, int at, int c) {
+	char ch = c;
+	editorRowSplice(row, at, 0, &ch, 1);
+}
+
 void editorRowAppendString(erow *row, char *s, size_t len) {
-	row->chars = realloc(row->chars, row->size + len + 1);
-	memcpy(&row->chars[row->size], s, len);
-	row->size += len;
-	row->chars[row->size] = '\0';
-	editorUpdateRow(row);
-	E.dirty++;
+	editorRowSplice(row, row->size, 0, s, len);
 }
 
 void editorRowDelChar(erow *row, int at) {
 	if (at < 0 || at >= row->size) return;
-	memmove(&row->chars[at], &row->chars[at + 1], row->size - at);
-	row->size--;
-	editorUpdateRow(row);
-	E.dirty++;
+	editorRowSplice(row, at, 1, "", 0);
 }

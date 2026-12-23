@@ -144,6 +144,14 @@ void editorProcessKeypress(void) {
 				E.cx = E.row[E.cy].size;
 			break;
 
+		case CTRL_KEY('z'):
+			editorUndo();
+			break;
+
+		case CTRL_KEY('y'):
+			editorRedo();
+			break;
+
 		case CTRL_KEY('f'):
 			editorFind();
 			break;

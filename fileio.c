@@ -27,6 +27,7 @@ void editorClearBuffer(void) {
 	E.cx = E.cy = E.rx = 0;
 	E.rowoff = E.coloff = 0;
 	E.dirty = 0;
+	undoReset();
 }
 
 void editorUpdateAbsPath(void) {
@@ -61,6 +62,7 @@ int editorOpen(char *filename) {
 	free(line);
 	fclose(fp);
 	E.dirty = 0;
+	undoReset();
 	return 0;
 }
 
@@ -151,6 +153,7 @@ void editorSave(void) {
 		editorSelectSyntaxHighlight();
 	}
 	E.dirty = 0;
+	undoMarkSaved();
 	editorUpdateAbsPath();
 	if (E.fm.visible) fmReload();
 	editorSetStatusMessage("%d bytes written to disk", len);

@@ -185,6 +185,7 @@ struct helpItem {
 static const struct helpItem helpEditor[] = {
 	{"^S", "Save"},          {"^Q", "Quit"},
 	{"^F", "Find"},          {"^\\", "Replace"},
+	{"^Z", "Undo"},          {"^Y", "Redo"},
 	{"^E", "Explorer"},      {"Arrows", "Move"},
 	{"PgUp", "Prev Page"},   {"PgDn", "Next Page"},
 };
@@ -268,6 +269,7 @@ void editorDrawHelpBar(struct abuf *ab) {
 		default:
 			items = helpEditor;
 			n = HELP_COUNT(helpEditor);
+			if (E.termcols < 70) n -= 2;
 			break;
 	}
 

@@ -1,18 +1,7 @@
 #include "flint.h"
 
 static void rowReplace(erow *row, int at, int len, const char *s, int slen) {
-	int newsize = row->size - len + slen;
-	char *buf = malloc(newsize + 1);
-	if (!buf) return;
-	memcpy(buf, row->chars, at);
-	memcpy(buf + at, s, slen);
-	memcpy(buf + at + slen, row->chars + at + len, row->size - at - len);
-	buf[newsize] = '\0';
-	free(row->chars);
-	row->chars = buf;
-	row->size = newsize;
-	editorUpdateRow(row);
-	E.dirty++;
+	editorRowSplice(row, at, len, s, slen);
 }
 
 static void showMatch(erow *row, int cx, int len) {
@@ -49,6 +38,7 @@ void editorReplace(void) {
 	int saved_cx = E.cx, saved_cy = E.cy;
 	int count = 0, all = 0, stop = 0;
 
+	undoGroupBegin();
 	for (int y = 0; y < E.numrows && !stop; y++) {
 		int from = 0;
 		char *m;
@@ -84,6 +74,7 @@ void editorReplace(void) {
 		E.cx = saved_cx;
 		E.cy = saved_cy;
 	}
+	undoGroupEnd();
 	editorSetStatusMessage(count ? "Replaced %d occurrence%s" : "No replacements made",
 						   count, count == 1 ? "" : "s");
 	free(find);
