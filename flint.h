@@ -177,6 +177,8 @@ struct editorConfig {
 	int numrows;
 	erow *row;
 	int dirty;
+	int crlf;
+	int noeol;
 	char *filename;
 	char statusmsg[80];
 	time_t statusmsg_time;

@@ -1,19 +1,21 @@
 #include "flint.h"
 
 static char *editorRowsToString(int *buflen) {
+	int eol = E.crlf ? 2 : 1;
 	int totlen = 0;
 	int j;
 	for (j = 0; j < E.numrows; j++)
-		totlen += E.row[j].size + 1;
+		totlen += E.row[j].size + eol;
+	if (E.noeol && E.numrows) totlen -= eol;
 	*buflen = totlen;
 
-	char *buf = malloc(totlen);
+	char *buf = malloc(totlen + eol);
 	char *p = buf;
 	for (j = 0; j < E.numrows; j++) {
 		memcpy(p, E.row[j].chars, E.row[j].size);
 		p += E.row[j].size;
-		*p = '\n';
-		p++;
+		if (E.crlf) *p++ = '\r';
+		*p++ = '\n';
 	}
 
 	return buf;
@@ -27,6 +29,8 @@ void editorClearBuffer(void) {
 	E.cx = E.cy = E.rx = 0;
 	E.rowoff = E.coloff = 0;
 	E.dirty = 0;
+	E.crlf = 0;
+	E.noeol = 0;
 	undoReset();
 }
 
@@ -60,11 +64,21 @@ int editorOpen(char *filename) {
 	char *line = NULL;
 	size_t linecap = 0;
 	ssize_t linelen;
+	int ended = 0, crlf = 0;
 	while ((linelen = getline(&line, &linecap, fp)) != -1) {
-		while (linelen > 0 && (line[linelen - 1] == '\n' ||
-							   line[linelen - 1] == '\r'))
+		E.noeol = line[linelen - 1] != '\n';
+		if (!E.noeol) {
 			linelen--;
+			ended++;
+			if (linelen > 0 && line[linelen - 1] == '\r') crlf++;
+		}
 		editorInsertRow(E.numrows, line, linelen);
+	}
+	E.crlf = ended > 0 && crlf == ended;
+	for (int j = 0; E.crlf && j < ended; j++) {
+		erow *row = &E.row[j];
+		row->chars[--row->size] = '\0';
+		editorUpdateRow(row);
 	}
 	free(line);
 	fclose(fp);
