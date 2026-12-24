@@ -21,6 +21,7 @@
 - File explorer sidebar with icons, folding, resizing and hidden-file toggle
 - Mouse support: click, scroll, and drag the sidebar border to resize it
 - Syntax highlighting for C, C++, and header files
+- Image preview in Kitty, iTerm2 and Sixel terminals, with a plain fallback
 - Muted 256-colour theme with pill-style status bar
 - Incremental search with match highlighting
 - UTF-8 text with correct cursor movement, wide characters and combining marks
@@ -135,6 +136,23 @@ console, set `FLINT_PLAIN=1` to fall back to plain characters:
 ```sh
 FLINT_PLAIN=1 ./flint
 ```
+
+## Images
+
+PNG, JPEG, GIF, BMP and WebP files open as a picture instead of text. The
+view is read only. Flint picks a protocol once at startup:
+
+| Terminal | Protocol |
+| --- | --- |
+| Kitty, Ghostty | Kitty graphics |
+| iTerm2, WezTerm | Inline images |
+| Anything that answers the device attributes query with Sixel | Sixel |
+
+Formats a protocol can't take directly are converted with `img2sixel`,
+`chafa` or ImageMagick when one is installed. Without a supported terminal or
+a converter, Flint shows a small card with the name, size and reason instead.
+Inside tmux or screen images are not shown. Set `FLINT_IMAGE_PROTOCOL` to
+`kitty`, `iterm2`, `sixel` or `none` to override detection.
 
 ## Syntax highlighting
 
