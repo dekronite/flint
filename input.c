@@ -166,6 +166,18 @@ void editorProcessKeypress(void) {
 				E.cx = E.row[E.cy].size;
 			break;
 
+		case CTRL_KEY('c'):
+			editorCopy();
+			break;
+
+		case CTRL_KEY('x'):
+			editorCut();
+			break;
+
+		case CTRL_KEY('v'):
+			editorPaste();
+			break;
+
 		case CTRL_KEY('z'):
 			editorUndo();
 			break;

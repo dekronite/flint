@@ -245,6 +245,11 @@ void editorSave(void);
 
 void editorFind(void);
 
+void textInsert(const char *s, int len);
+void editorCopy(void);
+void editorCut(void);
+void editorPaste(void);
+
 void editorReplace(void);
 
 void abAppend(struct abuf *ab, const char *s, int len);
