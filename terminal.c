@@ -195,5 +195,6 @@ void editorHandleResize(void) {
 	E.termrows = ws.ws_row;
 	E.termcols = ws.ws_col;
 	editorUpdateLayout();
+	imageInvalidate();
 	termWrite("\x1b[2J", 4);
 }

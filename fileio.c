@@ -48,6 +48,13 @@ int editorOpen(char *filename) {
 	E.filename = strdup(filename);
 	editorUpdateAbsPath();
 
+	if (imageOpen(fp, filename)) {
+		E.syntax = NULL;
+		fclose(fp);
+		undoReset();
+		return 0;
+	}
+	imageClose();
 	editorSelectSyntaxHighlight();
 
 	char *line = NULL;

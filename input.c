@@ -112,6 +112,27 @@ void editorProcessKeypress(void) {
 		return;
 	}
 
+	if (E.image.active && c != CTRL_KEY('q') && c != FM_TOGGLE_KEY) {
+		switch (c) {
+			case ARROW_UP:
+			case ARROW_DOWN:
+			case ARROW_LEFT:
+			case ARROW_RIGHT:
+			case HOME_KEY:
+			case END_KEY:
+			case PAGE_UP:
+			case PAGE_DOWN:
+			case CTRL_KEY('l'):
+			case IGNORED_KEY:
+			case '\x1b':
+				break;
+			default:
+				editorSetStatusMessage("Images can't be edited");
+				break;
+		}
+		return;
+	}
+
 	switch (c) {
 		case FM_TOGGLE_KEY:
 			fmToggle();
@@ -128,6 +149,7 @@ void editorProcessKeypress(void) {
 				quit_times--;
 				return;
 			}
+			imageClose();
 			exit(0);
 			break;
 

@@ -43,3 +43,25 @@ int abAppendText(struct abuf *ab, const char *s, int maxcols) {
 	}
 	return cols;
 }
+
+
+void abPad(struct abuf *ab, int used, int width) {
+	while (used++ < width) abAppend(ab, " ", 1);
+}
+
+int utf8Cols(const char *s) {
+	int cols = 0;
+	int avail = strlen(s);
+	while (avail > 0) {
+		unsigned char ch = *s;
+		int len = 1, w = 1;
+		if (ch >= 0x20 && ch != 127) {
+			len = utf8CharLen(s, avail);
+			w = utf8CharWidth(s, len);
+		}
+		cols += w;
+		s += len;
+		avail -= len;
+	}
+	return cols;
+}

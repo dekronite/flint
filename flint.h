@@ -20,6 +20,7 @@
 #include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 #include <termios.h>
 #include <time.h>
 #include <unistd.h>
@@ -77,6 +78,22 @@ enum helpContext {
 	HELP_OVERWRITE
 };
 
+enum imageProto {
+	IMG_PROTO_NONE = 0,
+	IMG_PROTO_KITTY,
+	IMG_PROTO_ITERM2,
+	IMG_PROTO_SIXEL
+};
+
+enum imageFormat {
+	IMG_UNKNOWN = 0,
+	IMG_PNG,
+	IMG_JPEG,
+	IMG_GIF,
+	IMG_BMP,
+	IMG_WEBP
+};
+
 #define HL_HIGHLIGHT_NUMBERS (1<<0)
 #define HL_HIGHLIGHT_STRINGS (1<<1)
 
@@ -122,6 +139,29 @@ struct fmState {
 	char *pending;
 };
 
+struct imageState {
+	int active;
+	int fmt;
+	int w, h;
+	size_t size;
+	unsigned char *data;
+	size_t len;
+	char *path;
+	const char *note;
+
+	int proto;
+	int proto_known;
+
+	int drawn, drawn_x, drawn_cols, drawn_rows;
+	int repaint, shown;
+	int cols, rows, left, top;
+
+	unsigned char *conv;
+	size_t conv_len;
+	int conv_cols, conv_rows;
+	int kitty_sent;
+};
+
 struct editorConfig {
 	int cx, cy;
 	int rx;
@@ -145,6 +185,7 @@ struct editorConfig {
 	int xoff;
 	char *abspath;
 	struct fmState fm;
+	struct imageState image;
 	int mouse_b, mouse_x, mouse_y, mouse_press;
 	struct termios orig_termios;
 };
@@ -207,6 +248,16 @@ void abAppend(struct abuf *ab, const char *s, int len);
 void abAppendStr(struct abuf *ab, const char *s);
 void abFree(struct abuf *ab);
 int abAppendText(struct abuf *ab, const char *s, int maxcols);
+void abPad(struct abuf *ab, int used, int width);
+int utf8Cols(const char *s);
+
+int imageOpen(FILE *fp, const char *path);
+void imageClose(void);
+void imageInvalidate(void);
+int imagePrepare(void);
+void imageDrawRow(struct abuf *ab, int y);
+void imageDraw(struct abuf *ab);
+const char *imageLabel(char *buf, size_t n);
 
 void editorScroll(void);
 void editorDrawRows(struct abuf *ab);

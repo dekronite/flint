@@ -79,6 +79,12 @@ void editorDrawRows(struct abuf *ab) {
 	for (y = 0; y < E.screenrows; y++) {
 		if (E.fm.visible) fmDrawRow(ab, y);
 
+		if (E.image.active) {
+			imageDrawRow(ab, y);
+			abAppend(ab, "\r\n", 2);
+			continue;
+		}
+
 		int filerow = y + E.rowoff;
 		if (filerow >= E.numrows) {
 			if (E.numrows == 0 && y == E.screenrows / 3) {
@@ -140,7 +146,10 @@ void editorDrawStatusBar(struct abuf *ab) {
 	char ft[32] = "", pos[64] = "";
 	int rightw = 0;
 
-	if (wide) {
+	if (E.image.active) {
+		imageLabel(ft, sizeof(ft));
+		if (wide) rightw = pillWidth(strlen(ft));
+	} else if (wide) {
 		int pct = E.numrows ? (E.cy + 1) * 100 / E.numrows : 100;
 		if (pct > 100) pct = 100;
 		snprintf(ft, sizeof(ft), "%s", E.syntax ? E.syntax->filetype : "text");
@@ -161,8 +170,10 @@ void editorDrawStatusBar(struct abuf *ab) {
 	while (used++ < width - rightw) abAppend(ab, " ", 1);
 	if (wide) {
 		drawPill(ab, 240, 252, ft, 31);
-		abAppendStr(ab, " ");
-		drawPill(ab, 114, 235, pos, 31);
+		if (!E.image.active) {
+			abAppendStr(ab, " ");
+			drawPill(ab, 114, 235, pos, 31);
+		}
 	}
 	abAppendStr(ab, "\x1b[m\r\n");
 }
@@ -313,6 +324,7 @@ void editorRefreshScreen(void) {
 
 	editorScroll();
 	fmClampScroll();
+	imagePrepare();
 
 	struct abuf ab = ABUF_INIT;
 
@@ -323,8 +335,9 @@ void editorRefreshScreen(void) {
 	editorDrawStatusBar(&ab);
 	editorDrawMessageBar(&ab);
 	editorDrawHelpBar(&ab);
+	imageDraw(&ab);
 
-	if (!(E.fm.visible && E.fm.focused)) {
+	if (!(E.fm.visible && E.fm.focused) && !E.image.active) {
 		char buf[32];
 		snprintf(buf, sizeof(buf), "\x1b[%d;%dH", (E.cy - E.rowoff) + 1,
 				 (E.rx - E.coloff) + 1 + E.xoff);
