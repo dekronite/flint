@@ -197,13 +197,11 @@ static const struct helpItem helpEditor[] = {
 	{"^S", "Save"},          {"^Q", "Quit"},
 	{"^F", "Find"},          {"^\\", "Replace"},
 	{"^Z", "Undo"},          {"^Y", "Redo"},
-	{"^E", "Explorer"},      {"Arrows", "Move"},
-	{"PgUp", "Prev Page"},   {"PgDn", "Next Page"},
+	{"^E", "Explorer"},
 };
 
 static const struct helpItem helpExplorer[] = {
-	{"Enter", "Open"},       {"Esc", "Back"},
-	{"Up/Dn", "Move"},       {"Lt/Rt", "Fold"},
+	{"Esc", "Back"},         {"Lt/Rt", "Fold"},
 	{"+/-", "Resize"},       {"h", "Hidden"},
 	{"r", "Refresh"},        {"u", "Parent"},
 	{"c", "Set Root"},       {"^E", "Hide"},
@@ -211,7 +209,7 @@ static const struct helpItem helpExplorer[] = {
 };
 
 static const struct helpItem helpPrompt[] = {
-	{"Enter", "Accept"},     {"Esc", "Cancel"},
+	{"Esc", "Cancel"},
 };
 
 static const struct helpItem helpOverwrite[] = {
@@ -224,7 +222,7 @@ static const struct helpItem helpAsk[] = {
 };
 
 static const struct helpItem helpFind[] = {
-	{"Enter", "Accept"},     {"Esc", "Cancel"},
+	{"Esc", "Cancel"},
 	{"Up/Lt", "Prev Match"}, {"Dn/Rt", "Next Match"},
 };
 
@@ -288,7 +286,6 @@ void editorDrawHelpBar(struct abuf *ab) {
 		default:
 			items = helpEditor;
 			n = HELP_COUNT(helpEditor);
-			if (E.termcols < 70) n -= 2;
 			break;
 	}
 
