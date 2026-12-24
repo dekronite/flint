@@ -9,7 +9,10 @@ all: $(TARGET)
 $(TARGET): $(SRCS) flint.h
 	$(CC) $(CFLAGS) $(SRCS) -o $(TARGET)
 
+test: $(TARGET)
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
+
 clean:
 	rm -f $(TARGET)
 
-.PHONY: all clean
+.PHONY: all clean test
