@@ -141,7 +141,11 @@ void editorUpdateRow(erow *row) {
 void editorInsertRow(int at, char *s, size_t len) {
 	if (at < 0 || at > E.numrows) return;
 
-	E.row = realloc(E.row, sizeof(erow) * (E.numrows + 1));
+	if ((E.numrows & (E.numrows - 1)) == 0) {
+		int cap = E.numrows ? E.numrows * 2 : 1;
+		E.row = realloc(E.row, sizeof(erow) * cap);
+		if (E.row == NULL) die("realloc");
+	}
 	memmove(&E.row[at + 1], &E.row[at], sizeof(erow) * (E.numrows - at));
 	for (int j = at + 1; j <= E.numrows; j++) E.row[j].idx++;
 

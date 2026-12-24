@@ -1,7 +1,22 @@
 #include "flint.h"
 
+static int winch_pipe[2] = {-1, -1};
+
 void termWrite(const char *buf, int len) {
-	if (write(STDOUT_FILENO, buf, len) == -1) return;
+	while (len > 0) {
+		ssize_t n = write(STDOUT_FILENO, buf, len);
+		if (n == -1) {
+			if (errno == EINTR) continue;
+			if (errno == EAGAIN) {
+				struct pollfd p = { STDOUT_FILENO, POLLOUT, 0 };
+				poll(&p, 1, -1);
+				continue;
+			}
+			return;
+		}
+		buf += n;
+		len -= n;
+	}
 }
 
 #define TERM_ENTER "\x1b[?1049h\x1b[?1002h\x1b[?1006h"
@@ -42,6 +57,12 @@ void enableRawMode(void) {
 
 	if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw) == -1) die("tcsetattr");
 
+	if (pipe(winch_pipe) == -1) die("pipe");
+	for (int i = 0; i < 2; i++) {
+		fcntl(winch_pipe[i], F_SETFL, O_NONBLOCK);
+		fcntl(winch_pipe[i], F_SETFD, FD_CLOEXEC);
+	}
+
 	struct sigaction sa;
 	sa.sa_handler = handleFatalSignal;
 	sigemptyset(&sa.sa_mask);
@@ -53,17 +74,37 @@ void enableRawMode(void) {
 	termWrite(TERM_ENTER, sizeof TERM_ENTER - 1);
 }
 
-int editorReadKey(void) {
-	int nread;
-	char c;
-	while ((nread = read(STDIN_FILENO, &c, 1)) != 1) {
-		if (nread == -1 && errno != EAGAIN && errno != EINTR) die("read");
+static char waitByte(void) {
+	struct pollfd p[2] = {
+		{ STDIN_FILENO, POLLIN, 0 },
+		{ winch_pipe[0], POLLIN, 0 }
+	};
+	for (;;) {
 		if (winch_flag) {
 			winch_flag = 0;
 			editorHandleResize();
 			editorRefreshScreen();
 		}
+		if (poll(p, 2, -1) == -1) {
+			if (errno != EINTR) die("poll");
+			continue;
+		}
+		if (p[1].revents & POLLIN) {
+			char drain[16];
+			while (read(winch_pipe[0], drain, sizeof drain) > 0);
+		}
+		if (!p[0].revents) continue;
+
+		char c;
+		int nread = read(STDIN_FILENO, &c, 1);
+		if (nread == 1) return c;
+		if (nread == -1 && errno != EAGAIN && errno != EINTR) die("read");
+		if (p[0].revents & (POLLHUP | POLLERR | POLLNVAL)) exit(0);
 	}
+}
+
+int editorReadKey(void) {
+	char c = waitByte();
 
 	if (c != '\x1b') return (unsigned char)c;
 
@@ -165,7 +206,11 @@ int getWindowSize(int *rows, int *cols) {
 
 void handleSigwinch(int sig) {
 	(void)sig;
+	int e = errno;
 	winch_flag = 1;
+	if (write(winch_pipe[1], "w", 1) == -1) {
+	}
+	errno = e;
 }
 
 void editorUpdateLayout(void) {

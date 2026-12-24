@@ -1,11 +1,15 @@
 #include "flint.h"
 
 void abAppend(struct abuf *ab, const char *s, int len) {
-	char *new = realloc(ab->b, ab->len + len);
-
-	if (new == NULL) return;
-	memcpy(&new[ab->len], s, len);
-	ab->b = new;
+	if (ab->len + len > ab->cap) {
+		int cap = ab->cap ? ab->cap : 1024;
+		while (cap < ab->len + len) cap *= 2;
+		char *p = realloc(ab->b, cap);
+		if (p == NULL) return;
+		ab->b = p;
+		ab->cap = cap;
+	}
+	memcpy(&ab->b[ab->len], s, len);
 	ab->len += len;
 }
 

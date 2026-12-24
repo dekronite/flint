@@ -193,9 +193,10 @@ struct editorConfig {
 struct abuf {
 	char *b;
 	int len;
+	int cap;
 };
 
-#define ABUF_INIT {NULL, 0}
+#define ABUF_INIT {NULL, 0, 0}
 
 extern struct editorConfig E;
 extern volatile sig_atomic_t winch_flag;
