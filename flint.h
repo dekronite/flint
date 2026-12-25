@@ -63,7 +63,8 @@ enum editorKey {
 	SHIFT_END,
 	SHIFT_PAGE_UP,
 	SHIFT_PAGE_DOWN,
-	SHIFT_TAB
+	SHIFT_TAB,
+	PASTE_START
 };
 
 enum editorHighlight {
@@ -270,6 +271,15 @@ void selectionIndent(int dir, const char *unit);
 int selectionSpan(erow *row, int *from, int *to, int *eol);
 int selectionKey(int c);
 int selectionMouse(void);
+
+int bracketIsCode(erow *row, int r);
+int bracketScan(int y, int r, int dir, char self, char other, int *my, int *mr);
+
+const char *indentUnit(void);
+void editorNewlineIndent(void);
+void editorTypeChar(int c);
+
+void editorBracketedPaste(int keep);
 
 void editorReplace(void);
 

@@ -96,7 +96,7 @@ static void replaceSelection(int c) {
 	undoGroupBegin();
 	selectionDelete();
 	if (c == '\r') {
-		editorInsertNewline();
+		editorNewlineIndent();
 	} else {
 		editorInsertChar(c);
 		int more = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
@@ -112,6 +112,14 @@ void editorProcessKeypress(void) {
 
 	if (c != ARROW_UP && c != ARROW_DOWN && c != PAGE_UP && c != PAGE_DOWN)
 		E.wantrx = -1;
+
+	if (c == PASTE_START) {
+		int editable = !(E.fm.visible && E.fm.focused) && !E.image.active;
+		editorBracketedPaste(editable);
+		editorClampCursor();
+		quit_times = FLINT_QUIT_TIMES;
+		return;
+	}
 
 	if (c == MOUSE_EVENT) {
 		fmHandleMouse();
@@ -153,7 +161,7 @@ void editorProcessKeypress(void) {
 
 		case '\r':
 			if (selectionActive()) replaceSelection(c);
-			else editorInsertNewline();
+			else editorNewlineIndent();
 			break;
 
 		case CTRL_KEY('a'):
@@ -161,7 +169,7 @@ void editorProcessKeypress(void) {
 			break;
 
 		case SHIFT_TAB:
-			selectionIndent(-1, "\t");
+			selectionIndent(-1, indentUnit());
 			break;
 
 		case CTRL_KEY('q'):
@@ -262,10 +270,10 @@ void editorProcessKeypress(void) {
 			break;
 
 		default:
-			if (c == '\t' && selectionActive()) selectionIndent(1, "\t");
+			if (c == '\t' && selectionActive()) selectionIndent(1, indentUnit());
 			else if (c == '\t' || (c >= 32 && c < 256)) {
 				if (selectionActive()) replaceSelection(c);
-				else editorInsertChar(c);
+				else editorTypeChar(c);
 			}
 			break;
 	}

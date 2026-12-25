@@ -19,8 +19,8 @@ void termWrite(const char *buf, int len) {
 	}
 }
 
-#define TERM_ENTER "\x1b[?1049h\x1b[?1002h\x1b[?1006h"
-#define TERM_LEAVE "\x1b[?1006l\x1b[?1002l\x1b[?25h\x1b[?1049l"
+#define TERM_ENTER "\x1b[?1049h\x1b[?1002h\x1b[?1006h\x1b[?2004h"
+#define TERM_LEAVE "\x1b[?2004l\x1b[?1006l\x1b[?1002l\x1b[?25h\x1b[?1049l"
 
 void die(const char *s) {
 	int e = errno;
@@ -172,6 +172,7 @@ int editorReadKey(void) {
 				case 4: case 8: key = END_KEY; break;
 				case 5: key = PAGE_UP; break;
 				case 6: key = PAGE_DOWN; break;
+				case 200: return PASTE_START;
 			}
 	}
 	if (!shift) return key;
