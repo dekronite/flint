@@ -286,7 +286,9 @@ static const struct helpItem helpEditor[] = {
 	{"^S", "Save"},          {"^Q", "Quit"},
 	{"^F", "Find"},          {"^\\", "Replace"},
 	{"^Z", "Undo"},          {"^Y", "Redo"},
-	{"^E", "Explorer"},
+	{"^E", "Explorer"},      {"^O", "Open"},
+	{"^K", "Close"},         {"^N/^P", "Buffer"},
+	{"^W", "Windows"},       {"^T", "View"},
 };
 
 static const struct helpItem helpExplorer[] = {
@@ -415,12 +417,34 @@ void editorDrawHelpBar(struct abuf *ab) {
 			break;
 	}
 
-	int cols = (n + E.helprows - 1) / E.helprows;
-	int cellw = E.termcols / cols;
+	/* each column is as wide as its longest entry; what doesn't fit is
+	 * left off the end */
+	int width[HELP_COUNT(helpEditor)];
+	int cols, total;
+	for (;;) {
+		cols = (n + E.helprows - 1) / E.helprows;
+		total = 0;
+		for (int col = 0; col < cols; col++) {
+			width[col] = 0;
+			for (int i = col * E.helprows; i < n && i < (col + 1) * E.helprows; i++) {
+				int w = strlen(items[i].key) + strlen(items[i].label) + 2;
+				if (w > width[col]) width[col] = w;
+			}
+			total += width[col];
+		}
+		if (total <= E.termcols || n <= E.helprows) break;
+		n--;
+	}
+	int spare = total < E.termcols ? (E.termcols - total) / cols : 0;
+	for (int col = 0; col < cols; col++) {
+		width[col] += spare;
+		if (total > E.termcols) width[col] = E.termcols / cols;
+	}
 
 	for (int r = 0; r < E.helprows; r++) {
 		int written = 0;
 		for (int col = 0; col < cols; col++) {
+			int cellw = width[col];
 			int i = col * E.helprows + r;
 			if (i < n) {
 				editorDrawHelpCell(ab, &items[i], cellw);
