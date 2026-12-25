@@ -170,6 +170,13 @@ int selectionKey(int c) {
 	return c;
 }
 
+/* A click has just placed the cursor: dragging from here selects. */
+void selectionStartDrag(void) {
+	anchorAtCursor();
+	dragging = 1;
+}
+
+/* Returns 1 when the event was a drag of the selection. */
 int selectionMouse(void) {
 	if (E.mouse_b & 64) {
 		selectionClear();
@@ -179,33 +186,13 @@ int selectionMouse(void) {
 		dragging = 0;
 		return 0;
 	}
+	if ((E.mouse_b & 3) != 0) return 0;
 
-	int motion = E.mouse_b & 32;
-	if ((E.mouse_b & 3) != 0 || (motion && !dragging)) return 0;
-
-	int x = E.mouse_x - 1;
-	int y = E.mouse_y - 1;
-	if (!motion) {
-		selectionClear();
-		if (E.image.active || y < 0 || y >= E.screenrows || x < E.xoff) return 0;
-	}
-	if (y > E.screenrows) y = E.screenrows;
-
-	int filerow = y + E.rowoff;
-	if (filerow < 0) filerow = 0;
-	if (filerow > E.numrows) filerow = E.numrows;
-	int rx = x - E.xoff + E.coloff;
-	int cx = filerow < E.numrows
-		? editorRowRxToCx(&E.row[filerow], rx < 0 ? 0 : rx) : 0;
-
-	if (motion) {
-		E.cy = filerow;
-		E.cx = cx;
+	if (E.mouse_b & 32) {
+		if (!dragging) return 0;
+		winDrag(E.mouse_x - 1, E.mouse_y - 1);
 		return 1;
 	}
-	ay = filerow;
-	ax = cx;
-	on = 1;
-	dragging = 1;
+	selectionClear();
 	return 0;
 }

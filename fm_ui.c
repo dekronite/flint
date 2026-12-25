@@ -96,7 +96,7 @@ void fmDrawRow(struct abuf *ab, int y) {
 }
 
 void fmProcessKey(int c) {
-	int listrows = E.screenrows - FM_HEADER_ROWS;
+	int listrows = E.fm.rows - FM_HEADER_ROWS;
 	if (listrows < 1) listrows = 1;
 	struct fmEntry *e = (E.fm.cursor < E.fm.count)
 		? &E.fm.entries[E.fm.cursor] : NULL;
@@ -199,16 +199,7 @@ void fmHandleMouse(void) {
 			E.fm.scroll += dir * 3;
 			fmClampScroll();
 		} else {
-			E.rowoff += dir * 3;
-			if (E.rowoff > E.numrows - 1) E.rowoff = E.numrows - 1;
-			if (E.rowoff < 0) E.rowoff = 0;
-			if (E.cy < E.rowoff) E.cy = E.rowoff;
-			if (E.cy >= E.rowoff + E.screenrows)
-				E.cy = E.rowoff + E.screenrows - 1;
-			if (E.cy > E.numrows) E.cy = E.numrows;
-			if (E.cy < 0) E.cy = 0;
-			int rowlen = (E.cy < E.numrows) ? E.row[E.cy].size : 0;
-			if (E.cx > rowlen) E.cx = rowlen;
+			winWheel(x, y, dir);
 		}
 		return;
 	}
@@ -225,7 +216,9 @@ void fmHandleMouse(void) {
 		return;
 	}
 	if (motion || btn != 0) return;
-	if (y < 0 || y >= E.screenrows) return;
+	if (y < 0) return;
+
+	if (E.fm.visible && x <= E.fm.width && y >= E.fm.rows) return;
 
 	if (E.fm.visible && x == E.fm.width) {
 		E.fm.dragging = 1;
@@ -257,15 +250,5 @@ void fmHandleMouse(void) {
 	}
 
 	E.fm.focused = 0;
-	if (x < E.xoff) return;
-	int filerow = y + E.rowoff;
-	if (filerow > E.numrows) filerow = E.numrows;
-	E.cy = filerow;
-	if (filerow < E.numrows) {
-		int rx = x - E.xoff + E.coloff;
-		if (rx < 0) rx = 0;
-		E.cx = editorRowRxToCx(&E.row[filerow], rx);
-	} else {
-		E.cx = 0;
-	}
+	winClick(x, y);
 }

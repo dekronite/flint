@@ -87,7 +87,8 @@ enum helpContext {
 	HELP_REPLACE_ASK,
 	HELP_OVERWRITE,
 	HELP_SELECT,
-	HELP_CLOSE
+	HELP_CLOSE,
+	HELP_WINDOW
 };
 
 enum lineNumbers {
@@ -154,6 +155,7 @@ struct fmState {
 	int count;
 	int cursor;
 	int scroll;
+	int rows;
 };
 
 struct imageState {
@@ -224,6 +226,9 @@ struct editorConfig {
 	int xoff;
 	int linenum;
 	int gutter;
+	int yoff;
+	int statusx, statusw;
+	int unfocused;
 	char *abspath;
 	struct fmState fm;
 	struct imageState image;
@@ -294,6 +299,18 @@ void bufClose(void);
 void bufCycle(int dir);
 int bufDirtyCount(void);
 
+void winInit(void);
+void winLayout(int left);
+void winDraw(struct abuf *ab);
+void winRedraw(void);
+void winSplit(int type);
+void winCloseFocused(void);
+void winMove(int key);
+void winBufferClosed(int removed, int next);
+void winClick(int x, int y);
+void winDrag(int x, int y);
+void winWheel(int x, int y, int dir);
+
 void editorFind(void);
 
 void textInsert(const char *s, int len);
@@ -311,6 +328,7 @@ void selectionIndent(int dir, const char *unit);
 int selectionSpan(erow *row, int *from, int *to, int *eol);
 int selectionKey(int c);
 int selectionMouse(void);
+void selectionStartDrag(void);
 
 int bracketIsCode(erow *row, int r);
 int bracketScan(int y, int r, int dir, char self, char other, int *my, int *mr);
@@ -342,7 +360,8 @@ void imageDraw(struct abuf *ab);
 const char *imageLabel(char *buf, size_t n);
 
 void editorScroll(void);
-void editorDrawRows(struct abuf *ab);
+void editorMoveTo(struct abuf *ab, int y, int x);
+void editorDrawRows(struct abuf *ab, int picture);
 void editorDrawStatusBar(struct abuf *ab);
 void editorDrawMessageBar(struct abuf *ab);
 void editorDrawHelpBar(struct abuf *ab);

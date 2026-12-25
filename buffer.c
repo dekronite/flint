@@ -86,6 +86,7 @@ void bufSwitch(int i) {
 	selectionClear();
 	bufUse(i);
 	imageInvalidate();
+	winRedraw();
 	termWrite("\x1b[2J", 4);
 }
 
@@ -114,6 +115,8 @@ static void discard(int next) {
 	free(E.filename);
 	free(E.abspath);
 
+	int removed = curbuf;
+
 	memmove(&bufs[curbuf], &bufs[curbuf + 1],
 			sizeof(*bufs) * (nbufs - curbuf - 1));
 	nbufs--;
@@ -126,6 +129,7 @@ static void discard(int next) {
 	if (next >= nbufs) next = nbufs - 1;
 	curbuf = next;
 	load(&bufs[curbuf]);
+	winBufferClosed(removed, next);
 	imageInvalidate();
 	termWrite("\x1b[2J", 4);
 }

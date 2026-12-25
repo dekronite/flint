@@ -105,9 +105,46 @@ static void replaceSelection(int c) {
 	undoGroupEnd();
 }
 
+/* Reads the second key of a two-key command, showing its choices. */
+static int readMenuKey(int help, const char *title) {
+	E.help_ctx = help;
+	editorSetStatusMessage("%s", title);
+	editorRefreshScreen();
+
+	int c;
+	do {
+		c = editorReadKey();
+		if (c == PASTE_START) editorBracketedPaste(0);
+	} while (c == MOUSE_EVENT || c >= IGNORED_KEY);
+
+	E.help_ctx = HELP_EDITOR;
+	editorSetStatusMessage("");
+	return c;
+}
+
+static void windowCommand(void) {
+	int c = readMenuKey(HELP_WINDOW, "Window");
+	switch (c) {
+		case '-':
+		case '|':
+			winSplit(c);
+			break;
+		case 'x':
+			winCloseFocused();
+			break;
+		case ARROW_UP:
+		case ARROW_DOWN:
+		case ARROW_LEFT:
+		case ARROW_RIGHT:
+			winMove(c);
+			break;
+	}
+}
+
+/* Keys that work from the explorer and on images too. */
 static int isBufferKey(int c) {
 	return c == CTRL_KEY('o') || c == CTRL_KEY('n') || c == CTRL_KEY('p') ||
-		   c == CTRL_KEY('k');
+		   c == CTRL_KEY('k') || c == CTRL_KEY('w');
 }
 
 void editorProcessKeypress(void) {
@@ -140,7 +177,8 @@ void editorProcessKeypress(void) {
 
 	if (isBufferKey(c)) {
 		E.fm.focused = 0;
-		if (c == CTRL_KEY('o')) bufOpenPrompt();
+		if (c == CTRL_KEY('w')) windowCommand();
+		else if (c == CTRL_KEY('o')) bufOpenPrompt();
 		else if (c == CTRL_KEY('k')) bufClose();
 		else bufCycle(c == CTRL_KEY('n') ? 1 : -1);
 		quit_times = FLINT_QUIT_TIMES;

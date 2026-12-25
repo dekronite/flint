@@ -20,11 +20,11 @@ void editorScroll(void) {
 	}
 }
 
-static void editorDrawRowText(struct abuf *ab, erow *row) {
+static int editorDrawRowText(struct abuf *ab, erow *row) {
 	int col = 0, j = 0, current_color = -1;
 	int limit = E.coloff + E.screencols;
 	int from = 0, to = 0, eol = 0, marked = 0;
-	selectionSpan(row, &from, &to, &eol);
+	if (!E.unfocused) selectionSpan(row, &from, &to, &eol);
 
 	while (j < row->rsize && col < limit) {
 		int selected = j >= from && j < to;
@@ -80,9 +80,13 @@ static void editorDrawRowText(struct abuf *ab, erow *row) {
 		j += len;
 		col += w;
 	}
-	if (eol && col >= E.coloff && col < limit)
+	if (eol && col >= E.coloff && col < limit) {
 		abAppendStr(ab, "\x1b[48;5;24m ");
+		col++;
+	}
 	abAppendStr(ab, "\x1b[39;49m");
+	if (col > limit) col = limit;
+	return col > E.coloff ? col - E.coloff : 0;
 }
 
 static void editorDrawGutter(struct abuf *ab, int filerow) {
@@ -102,43 +106,66 @@ static void editorDrawGutter(struct abuf *ab, int filerow) {
 	abAppendStr(ab, "\x1b[39m");
 }
 
-void editorDrawRows(struct abuf *ab) {
-	int y;
-	for (y = 0; y < E.screenrows; y++) {
-		if (E.fm.visible) fmDrawRow(ab, y);
+void editorMoveTo(struct abuf *ab, int y, int x) {
+	char buf[32];
+	snprintf(buf, sizeof(buf), "\x1b[%d;%dH", y + 1, x + 1);
+	abAppendStr(ab, buf);
+}
+
+static void editorDrawEmptyRow(struct abuf *ab, int y) {
+	int used = 0;
+	if (E.numrows == 0 && y == E.screenrows / 3) {
+		char welcome[80];
+		int welcomelen = snprintf(welcome, sizeof(welcome),
+			"Flint editor -- version %s", FLINT_VERSION);
+		if (welcomelen > E.screencols) welcomelen = E.screencols;
+		int padding = (E.screencols - welcomelen) / 2;
+		abAppendStr(ab, "\x1b[38;5;240m");
+		if (padding) {
+			abAppend(ab, "~", 1);
+			used = 1;
+		}
+		abPad(ab, used, padding);
+		abAppend(ab, welcome, welcomelen);
+		used = (padding > used ? padding : used) + welcomelen;
+	} else {
+		abAppendStr(ab, "\x1b[38;5;240m~");
+		used = 1;
+	}
+	abAppendStr(ab, "\x1b[39m");
+	abPad(ab, used, E.screencols);
+}
+
+/* Draws the text area of the window in E. picture says whether this window
+ * is the one showing its image. */
+void editorDrawRows(struct abuf *ab, int picture) {
+	for (int y = 0; y < E.screenrows; y++) {
+		int left = E.xoff - E.gutter;
+		editorMoveTo(ab, E.yoff + y, left);
 
 		if (E.image.active) {
-			imageDrawRow(ab, y);
-			abAppend(ab, "\r\n", 2);
+			if (picture && E.image.repaint) {
+				abPad(ab, 0, E.screencols);
+				editorMoveTo(ab, E.yoff + y, left);
+				imageDrawRow(ab, y);
+			} else if (!picture) {
+				int used = 0;
+				if (y == E.screenrows / 2)
+					used = abAppendText(ab, " Image: focus this window to view it",
+										E.screencols);
+				abPad(ab, used, E.screencols);
+			}
 			continue;
 		}
 
 		int filerow = y + E.rowoff;
 		editorDrawGutter(ab, filerow);
 		if (filerow >= E.numrows) {
-			if (E.numrows == 0 && y == E.screenrows / 3) {
-				abAppendStr(ab, "\x1b[38;5;240m");
-				char welcome[80];
-				int welcomelen = snprintf(welcome, sizeof(welcome),
-					"Flint editor -- version %s", FLINT_VERSION);
-				if (welcomelen > E.screencols) welcomelen = E.screencols;
-				int padding = (E.screencols - welcomelen) / 2;
-				if (padding) {
-					abAppend(ab, "~", 1);
-					padding--;
-				}
-				while (padding--) abAppend(ab, " ", 1);
-				abAppend(ab, welcome, welcomelen);
-				abAppendStr(ab, "\x1b[39m");
-			} else {
-				abAppendStr(ab, "\x1b[38;5;240m~\x1b[39m");
-			}
+			editorDrawEmptyRow(ab, y);
 		} else {
-			editorDrawRowText(ab, &E.row[filerow]);
+			int used = editorDrawRowText(ab, &E.row[filerow]);
+			abPad(ab, used, E.screencols);
 		}
-
-		abAppend(ab, "\x1b[K", 3);
-		abAppend(ab, "\r\n", 2);
 	}
 }
 
@@ -170,7 +197,7 @@ static int drawPill(struct abuf *ab, int bg, int fg, const char *text, int maxco
 }
 
 void editorDrawStatusBar(struct abuf *ab) {
-	int width = E.termcols;
+	int width = E.statusw;
 	int wide = width >= 50;
 	char ft[32] = "", pos[64] = "";
 	int rightw = 0;
@@ -198,7 +225,8 @@ void editorDrawStatusBar(struct abuf *ab) {
 		snprintf(name, sizeof(name), "%s", file);
 
 	abAppendStr(ab, "\x1b[0;48;5;236m");
-	int used = drawPill(ab, 110, 235, name, namemax);
+	int used = drawPill(ab, E.unfocused ? 240 : 110, E.unfocused ? 252 : 235,
+						name, namemax);
 	if (E.dirty) {
 		abAppend(ab, " ", 1);
 		used += 1 + drawPill(ab, 215, 235, "\xe2\x97\x8f", 1);
@@ -211,7 +239,7 @@ void editorDrawStatusBar(struct abuf *ab) {
 			drawPill(ab, 114, 235, pos, 31);
 		}
 	}
-	abAppendStr(ab, "\x1b[m\r\n");
+	abAppendStr(ab, "\x1b[m");
 }
 
 void editorDrawMessageBar(struct abuf *ab) {
@@ -254,6 +282,12 @@ static const struct helpItem helpOverwrite[] = {
 
 static const struct helpItem helpClose[] = {
 	{"Y", "Close"},          {"N", "Cancel"},
+};
+
+static const struct helpItem helpWindow[] = {
+	{"-", "Stacked"},        {"|", "Side by side"},
+	{"x", "Close"},          {"Arrows", "Move"},
+	{"Esc", "Cancel"},
 };
 
 static const struct helpItem helpAsk[] = {
@@ -316,6 +350,10 @@ void editorDrawHelpBar(struct abuf *ab) {
 			items = helpSelect;
 			n = HELP_COUNT(helpSelect);
 			break;
+		case HELP_WINDOW:
+			items = helpWindow;
+			n = HELP_COUNT(helpWindow);
+			break;
 		case HELP_CLOSE:
 			items = helpClose;
 			n = HELP_COUNT(helpClose);
@@ -376,24 +414,25 @@ void editorRefreshScreen(void) {
 	editorUpdateLayout();
 	editorScroll();
 	fmClampScroll();
-	imagePrepare();
 
 	struct abuf ab = ABUF_INIT;
 
 	abAppend(&ab, "\x1b[?25l", 6);
-	abAppend(&ab, "\x1b[H", 3);
 
-	editorDrawRows(&ab);
-	editorDrawStatusBar(&ab);
+	winDraw(&ab);
+	if (E.fm.visible) {
+		for (int y = 0; y < E.fm.rows; y++) {
+			editorMoveTo(&ab, y, 0);
+			fmDrawRow(&ab, y);
+		}
+	}
+
+	editorMoveTo(&ab, E.termrows - 1 - E.helprows, 0);
 	editorDrawMessageBar(&ab);
 	editorDrawHelpBar(&ab);
-	imageDraw(&ab);
 
 	if (!(E.fm.visible && E.fm.focused) && !E.image.active) {
-		char buf[32];
-		snprintf(buf, sizeof(buf), "\x1b[%d;%dH", (E.cy - E.rowoff) + 1,
-				 (E.rx - E.coloff) + 1 + E.xoff);
-		abAppend(&ab, buf, strlen(buf));
+		editorMoveTo(&ab, E.yoff + E.cy - E.rowoff, E.xoff + E.rx - E.coloff);
 
 		abAppend(&ab, "\x1b[?25h", 6);
 	}

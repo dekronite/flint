@@ -69,7 +69,7 @@ static int fmReadDir(const char *dir, int depth, struct fmEntry **out, int *outn
 }
 
 void fmClampScroll(void) {
-	int listrows = E.screenrows - FM_HEADER_ROWS;
+	int listrows = E.fm.rows - FM_HEADER_ROWS;
 	if (listrows < 0) listrows = 0;
 	int maxscroll = E.fm.count - listrows;
 	if (maxscroll < 0) maxscroll = 0;
@@ -85,7 +85,7 @@ void fmEnsureVisible(void) {
 		if (E.fm.cursor < 0) E.fm.cursor = 0;
 	}
 
-	int listrows = E.screenrows - FM_HEADER_ROWS;
+	int listrows = E.fm.rows - FM_HEADER_ROWS;
 	if (listrows < 1) return;
 	if (E.fm.cursor < E.fm.scroll) E.fm.scroll = E.fm.cursor;
 	if (E.fm.cursor >= E.fm.scroll + listrows)

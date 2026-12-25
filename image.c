@@ -509,7 +509,6 @@ void imageDrawRow(struct abuf *ab, int y) {
 			centered(ab, line, E.screencols);
 			abAppendStr(ab, "\x1b[m");
 		}
-		abAppendStr(ab, "\x1b[K");
 		return;
 	}
 
@@ -545,7 +544,6 @@ void imageDrawRow(struct abuf *ab, int y) {
 		}
 		abAppendStr(ab, "\x1b[m");
 	}
-	abAppendStr(ab, "\x1b[K");
 }
 
 static void kittyTransmit(struct abuf *ab, const unsigned char *src, size_t len) {
@@ -587,7 +585,8 @@ void imageDraw(struct abuf *ab) {
 	if (!im->active || !im->repaint || !im->shown) return;
 
 	char buf[160];
-	snprintf(buf, sizeof(buf), "\x1b[%d;%dH", im->top + 1, E.xoff + im->left + 1);
+	snprintf(buf, sizeof(buf), "\x1b[%d;%dH", E.yoff + im->top + 1,
+			 E.xoff + im->left + 1);
 	abAppendStr(ab, buf);
 
 	switch (im->proto) {
