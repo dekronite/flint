@@ -85,6 +85,23 @@ static void editorDrawRowText(struct abuf *ab, erow *row) {
 	abAppendStr(ab, "\x1b[39;49m");
 }
 
+static void editorDrawGutter(struct abuf *ab, int filerow) {
+	if (!E.gutter) return;
+
+	char buf[32] = "";
+	int current = (filerow == E.cy);
+	if (filerow < E.numrows || (current && E.numrows)) {
+		int n = filerow + 1;
+		if (E.linenum == LINES_RELATIVE && !current)
+			n = abs(filerow - E.cy);
+		snprintf(buf, sizeof(buf), "%*d ", E.gutter - 1, n);
+	}
+	abAppendStr(ab, current ? "\x1b[38;5;215m" : "\x1b[38;5;240m");
+	if (buf[0]) abAppendStr(ab, buf);
+	else abPad(ab, 0, E.gutter);
+	abAppendStr(ab, "\x1b[39m");
+}
+
 void editorDrawRows(struct abuf *ab) {
 	int y;
 	for (y = 0; y < E.screenrows; y++) {
@@ -97,6 +114,7 @@ void editorDrawRows(struct abuf *ab) {
 		}
 
 		int filerow = y + E.rowoff;
+		editorDrawGutter(ab, filerow);
 		if (filerow >= E.numrows) {
 			if (E.numrows == 0 && y == E.screenrows / 3) {
 				abAppendStr(ab, "\x1b[38;5;240m");
@@ -340,6 +358,7 @@ void editorRefreshScreen(void) {
 		return;
 	}
 
+	editorUpdateLayout();
 	editorScroll();
 	fmClampScroll();
 	imagePrepare();

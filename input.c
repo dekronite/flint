@@ -216,6 +216,10 @@ void editorProcessKeypress(void) {
 			editorRedo();
 			break;
 
+		case CTRL_KEY('t'):
+			E.linenum = (E.linenum + 1) % 3;
+			break;
+
 		case 0x1f:
 		case CTRL_KEY('f'):
 			editorFind();

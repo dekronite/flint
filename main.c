@@ -19,6 +19,8 @@ void initEditor(void) {
 	E.syntax = NULL;
 	E.abspath = NULL;
 	E.xoff = 0;
+	E.linenum = LINES_OFF;
+	E.gutter = 0;
 	E.helprows = 0;
 	E.help_ctx = HELP_EDITOR;
 	const char *term = getenv("TERM");

@@ -89,6 +89,12 @@ enum helpContext {
 	HELP_SELECT
 };
 
+enum lineNumbers {
+	LINES_OFF = 0,
+	LINES_ABSOLUTE,
+	LINES_RELATIVE
+};
+
 enum imageProto {
 	IMG_PROTO_NONE = 0,
 	IMG_PROTO_KITTY,
@@ -196,6 +202,8 @@ struct editorConfig {
 	struct editorSyntax *syntax;
 	int termcols;
 	int xoff;
+	int linenum;
+	int gutter;
 	char *abspath;
 	struct fmState fm;
 	struct imageState image;

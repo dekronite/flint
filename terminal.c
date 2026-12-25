@@ -250,6 +250,16 @@ void editorUpdateLayout(void) {
 	E.xoff = E.fm.visible ? E.fm.width + 1 : 0;
 	E.screencols = E.termcols - E.xoff;
 	if (E.screencols < 1) E.screencols = 1;
+
+	E.gutter = 0;
+	if (E.linenum != LINES_OFF && !E.image.active) {
+		int digits = 1;
+		for (int n = E.numrows; n >= 10; n /= 10) digits++;
+		if (digits < 3) digits = 3;
+		if (E.screencols - (digits + 1) >= 10) E.gutter = digits + 1;
+	}
+	E.xoff += E.gutter;
+	E.screencols -= E.gutter;
 }
 
 void editorHandleResize(void) {
