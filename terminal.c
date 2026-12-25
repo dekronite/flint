@@ -153,23 +153,40 @@ int editorReadKey(void) {
 		return MOUSE_EVENT;
 	}
 
+	char *semi = strchr(buf, ';');
+	int shift = semi && ((atoi(semi + 1) - 1) & 1);
+	int key = IGNORED_KEY;
+
 	switch (final) {
-		case 'A': return ARROW_UP;
-		case 'B': return ARROW_DOWN;
-		case 'C': return ARROW_RIGHT;
-		case 'D': return ARROW_LEFT;
-		case 'H': return HOME_KEY;
-		case 'F': return END_KEY;
+		case 'A': key = ARROW_UP; break;
+		case 'B': key = ARROW_DOWN; break;
+		case 'C': key = ARROW_RIGHT; break;
+		case 'D': key = ARROW_LEFT; break;
+		case 'H': key = HOME_KEY; break;
+		case 'F': key = END_KEY; break;
+		case 'Z': return SHIFT_TAB;
 		case '~':
 			switch (atoi(buf)) {
-				case 1: case 7: return HOME_KEY;
+				case 1: case 7: key = HOME_KEY; break;
 				case 3: return DEL_KEY;
-				case 4: case 8: return END_KEY;
-				case 5: return PAGE_UP;
-				case 6: return PAGE_DOWN;
+				case 4: case 8: key = END_KEY; break;
+				case 5: key = PAGE_UP; break;
+				case 6: key = PAGE_DOWN; break;
 			}
 	}
-	return IGNORED_KEY;
+	if (!shift) return key;
+
+	switch (key) {
+		case ARROW_UP: return SHIFT_UP;
+		case ARROW_DOWN: return SHIFT_DOWN;
+		case ARROW_LEFT: return SHIFT_LEFT;
+		case ARROW_RIGHT: return SHIFT_RIGHT;
+		case HOME_KEY: return SHIFT_HOME;
+		case END_KEY: return SHIFT_END;
+		case PAGE_UP: return SHIFT_PAGE_UP;
+		case PAGE_DOWN: return SHIFT_PAGE_DOWN;
+	}
+	return key;
 }
 
 int getCursorPosition(int *rows, int *cols) {

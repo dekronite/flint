@@ -49,12 +49,31 @@ static void copyLine(void) {
 	clipSet(text, row->size + 1, 1);
 }
 
+static int copySelection(void) {
+	int len;
+	char *text = selectionText(&len);
+	if (!text) return 0;
+	clipSet(text, len, 0);
+	return 1;
+}
+
 void editorCopy(void) {
+	if (copySelection()) {
+		editorSetStatusMessage("Copied selection");
+		return;
+	}
 	copyLine();
 	editorSetStatusMessage("Copied line");
 }
 
 void editorCut(void) {
+	if (copySelection()) {
+		undoBegin(UNDO_OTHER);
+		selectionDelete();
+		undoEnd();
+		editorSetStatusMessage("Cut selection");
+		return;
+	}
 	if (E.cy >= E.numrows) return;
 	copyLine();
 	int rx = editorRowCxToRx(&E.row[E.cy], E.cx);
@@ -70,8 +89,10 @@ void editorPaste(void) {
 		editorSetStatusMessage("Clipboard is empty");
 		return;
 	}
-	undoBegin(UNDO_OTHER);
-	if (linewise) {
+	int replacing = selectionActive();
+	undoGroupBegin();
+	if (replacing) selectionDelete();
+	if (linewise && !replacing) {
 		const char *p = clip, *end = clip + cliplen, *nl;
 		while ((nl = memchr(p, '\n', end - p))) {
 			editorInsertRow(E.cy++, (char *)p, nl - p);
@@ -80,5 +101,5 @@ void editorPaste(void) {
 	} else {
 		textInsert(clip, cliplen);
 	}
-	undoEnd();
+	undoGroupEnd();
 }

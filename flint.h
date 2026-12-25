@@ -54,7 +54,16 @@ enum editorKey {
 	PAGE_UP,
 	PAGE_DOWN,
 	MOUSE_EVENT,
-	IGNORED_KEY
+	IGNORED_KEY,
+	SHIFT_LEFT,
+	SHIFT_RIGHT,
+	SHIFT_UP,
+	SHIFT_DOWN,
+	SHIFT_HOME,
+	SHIFT_END,
+	SHIFT_PAGE_UP,
+	SHIFT_PAGE_DOWN,
+	SHIFT_TAB
 };
 
 enum editorHighlight {
@@ -75,7 +84,8 @@ enum helpContext {
 	HELP_FIND,
 	HELP_REPLACE_WITH,
 	HELP_REPLACE_ASK,
-	HELP_OVERWRITE
+	HELP_OVERWRITE,
+	HELP_SELECT
 };
 
 enum imageProto {
@@ -249,6 +259,17 @@ void textInsert(const char *s, int len);
 void editorCopy(void);
 void editorCut(void);
 void editorPaste(void);
+
+void selectionClear(void);
+int selectionActive(void);
+int selectionRange(int *sy, int *sx, int *ey, int *ex);
+void selectionAll(void);
+char *selectionText(int *len);
+void selectionDelete(void);
+void selectionIndent(int dir, const char *unit);
+int selectionSpan(erow *row, int *from, int *to, int *eol);
+int selectionKey(int c);
+int selectionMouse(void);
 
 void editorReplace(void);
 

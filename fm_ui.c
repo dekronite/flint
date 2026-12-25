@@ -189,6 +189,8 @@ void fmProcessKey(int c) {
 }
 
 void fmHandleMouse(void) {
+	if (selectionMouse()) return;
+
 	int x = E.mouse_x - 1;
 	int y = E.mouse_y - 1;
 	int btn = E.mouse_b & 3;

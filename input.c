@@ -14,7 +14,7 @@ char *editorPrompt(char *prompt, int help, void (*callback)(char *, int)) {
 		editorRefreshScreen();
 
 		int c = editorReadKey();
-		if (c == MOUSE_EVENT || c == IGNORED_KEY) continue;
+		if (c == MOUSE_EVENT || c >= IGNORED_KEY) continue;
 		if (c == DEL_KEY || c == CTRL_KEY('h') || c == BACKSPACE) {
 			if (buflen != 0) {
 				do buflen--; while (buflen && UTF8_CONT(buf[buflen]));
@@ -92,10 +92,23 @@ void editorMoveCursor(int key) {
 	editorClampCursor();
 }
 
+static void replaceSelection(int c) {
+	undoGroupBegin();
+	selectionDelete();
+	if (c == '\r') {
+		editorInsertNewline();
+	} else {
+		editorInsertChar(c);
+		int more = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
+		while (more-- > 0) editorInsertChar(editorReadKey());
+	}
+	undoGroupEnd();
+}
+
 void editorProcessKeypress(void) {
 	static int quit_times = FLINT_QUIT_TIMES;
 
-	int c = editorReadKey();
+	int c = selectionKey(editorReadKey());
 
 	if (c != ARROW_UP && c != ARROW_DOWN && c != PAGE_UP && c != PAGE_DOWN)
 		E.wantrx = -1;
@@ -139,7 +152,16 @@ void editorProcessKeypress(void) {
 			break;
 
 		case '\r':
-			editorInsertNewline();
+			if (selectionActive()) replaceSelection(c);
+			else editorInsertNewline();
+			break;
+
+		case CTRL_KEY('a'):
+			selectionAll();
+			break;
+
+		case SHIFT_TAB:
+			selectionIndent(-1, "\t");
 			break;
 
 		case CTRL_KEY('q'):
@@ -198,6 +220,12 @@ void editorProcessKeypress(void) {
 		case BACKSPACE:
 		case CTRL_KEY('h'):
 		case DEL_KEY:
+			if (selectionActive()) {
+				undoBegin(UNDO_OTHER);
+				selectionDelete();
+				undoEnd();
+				break;
+			}
 			if (c == DEL_KEY) editorMoveCursor(ARROW_RIGHT);
 			editorDelChar();
 			break;
@@ -234,7 +262,11 @@ void editorProcessKeypress(void) {
 			break;
 
 		default:
-			if (c == '\t' || (c >= 32 && c < 256)) editorInsertChar(c);
+			if (c == '\t' && selectionActive()) selectionIndent(1, "\t");
+			else if (c == '\t' || (c >= 32 && c < 256)) {
+				if (selectionActive()) replaceSelection(c);
+				else editorInsertChar(c);
+			}
 			break;
 	}
 

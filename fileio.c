@@ -32,6 +32,7 @@ void editorClearBuffer(void) {
 	E.crlf = 0;
 	E.noeol = 0;
 	undoReset();
+	selectionClear();
 }
 
 void editorUpdateAbsPath(void) {

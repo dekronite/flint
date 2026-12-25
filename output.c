@@ -23,8 +23,16 @@ void editorScroll(void) {
 static void editorDrawRowText(struct abuf *ab, erow *row) {
 	int col = 0, j = 0, current_color = -1;
 	int limit = E.coloff + E.screencols;
+	int from = 0, to = 0, eol = 0, marked = 0;
+	selectionSpan(row, &from, &to, &eol);
 
 	while (j < row->rsize && col < limit) {
+		int selected = j >= from && j < to;
+		if (selected != marked) {
+			abAppendStr(ab, selected ? "\x1b[48;5;24m" : "\x1b[49m");
+			marked = selected;
+		}
+
 		int len = utf8CharLen(&row->render[j], row->rsize - j);
 		int w = utf8CharWidth(&row->render[j], len);
 		unsigned char ch = row->render[j];
@@ -47,6 +55,7 @@ static void editorDrawRowText(struct abuf *ab, erow *row) {
 			abAppend(ab, "\x1b[7m", 4);
 			abAppend(ab, &sym, 1);
 			abAppend(ab, "\x1b[m", 3);
+			marked = 0;
 			if (current_color != -1) {
 				char buf[16];
 				int clen = snprintf(buf, sizeof(buf), "\x1b[38;5;%dm", current_color);
@@ -71,7 +80,9 @@ static void editorDrawRowText(struct abuf *ab, erow *row) {
 		j += len;
 		col += w;
 	}
-	abAppend(ab, "\x1b[39m", 5);
+	if (eol && col >= E.coloff && col < limit)
+		abAppendStr(ab, "\x1b[48;5;24m ");
+	abAppendStr(ab, "\x1b[39;49m");
 }
 
 void editorDrawRows(struct abuf *ab) {
@@ -221,6 +232,10 @@ static const struct helpItem helpAsk[] = {
 	{"A", "All"},            {"Esc", "Stop"},
 };
 
+static const struct helpItem helpSelect[] = {
+	{"Tab", "Indent"},       {"S-Tab", "Unindent"},
+};
+
 static const struct helpItem helpFind[] = {
 	{"Esc", "Cancel"},
 	{"Up/Lt", "Prev Match"}, {"Dn/Rt", "Next Match"},
@@ -259,12 +274,18 @@ void editorDrawHelpBar(struct abuf *ab) {
 	if (ctx == HELP_EDITOR && E.fm.visible && E.fm.focused)
 		ctx = HELP_EXPLORER;
 
+	if (ctx == HELP_EDITOR && selectionActive()) ctx = HELP_SELECT;
+
 	const struct helpItem *items;
 	int n;
 	switch (ctx) {
 		case HELP_EXPLORER:
 			items = helpExplorer;
 			n = HELP_COUNT(helpExplorer);
+			break;
+		case HELP_SELECT:
+			items = helpSelect;
+			n = HELP_COUNT(helpSelect);
 			break;
 		case HELP_OVERWRITE:
 			items = helpOverwrite;
