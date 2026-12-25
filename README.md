@@ -214,7 +214,6 @@ numbers, and C/C++ keywords and types.
 ## Current limitations
 
 - The clipboard is internal to Flint
-- Single-file editing only
 - Invalid UTF-8 bytes are shown as `?` and written back unchanged
 - Terminals smaller than 16x4 only show a "Terminal too small" notice
 - No configuration file
