@@ -17,6 +17,8 @@
 
 - Nano-style shortcut bar at the bottom that always shows the available keys
 - Undo and redo, with typing grouped into sensible steps
+- Selection with the keyboard or mouse, and copy, cut and paste
+- Auto indentation for C and bracket matching
 - Search and replace, with a prompt for every match or replace-all
 - File explorer sidebar with icons, folding, resizing and hidden-file toggle
 - Mouse support: click, scroll, and drag the sidebar border to resize it
@@ -43,6 +45,9 @@ remove the binary. Without `make`:
 ```sh
 cc *.c -o flint
 ```
+
+`make test` builds the editor and drives it in a pseudo-terminal. It needs
+Python 3 and `pyte` (`pip install pyte`) and runs on Linux.
 
 ## Run
 
@@ -71,6 +76,11 @@ With no argument the explorer opens in the current directory.
 | `Ctrl-Z` | Undo |
 | `Ctrl-Y` | Redo |
 | `Ctrl-\` | Search and replace |
+| `Ctrl-C` / `Ctrl-X` | Copy or cut the selection, or the whole line |
+| `Ctrl-V` | Paste |
+| `Ctrl-A` | Select everything |
+| Shift + arrows, Home, End, Page Up/Down | Select text |
+| Tab / Shift-Tab | Indent or unindent the selected lines |
 | `Ctrl-E` | Show, focus, or hide the file explorer |
 | `Ctrl-Q` | Quit (four presses are required with unsaved changes) |
 | Arrow keys | Move the cursor |
@@ -83,7 +93,22 @@ With no argument the explorer opens in the current directory.
 
 Type to jump to the first match. Use the arrow keys to move between matches,
 Enter to stay on the current one, and Esc to return to where you started.
-Search is case sensitive and wraps around the end of the file.
+Search starts at the cursor, visits every match, is case sensitive and wraps
+around the end of the file.
+
+### Selection and clipboard
+
+Typing, Enter, Backspace, Delete or a paste replaces the selected text, and Esc
+or a plain cursor movement drops the selection. The clipboard belongs to Flint
+and is not shared with the system. To paste from outside, use your terminal's
+own paste, which arrives as a single undo step and is not re-indented.
+
+### Indentation and brackets
+
+Enter keeps the current line's indent. In C files it also indents after `{`,
+`(` or `[`, and typing `}` lines it up with its opening brace. Flint uses tabs
+or spaces to match the file. The bracket at or before the cursor is highlighted
+together with its partner.
 
 ### Replace
 
@@ -122,10 +147,10 @@ on terminals narrower than 35 columns.
 ## Mouse
 
 In terminals that report SGR mouse events, clicking in the text moves the
-cursor, clicking a file opens it, and clicking a folder expands or collapses it.
+cursor, dragging selects, clicking a file opens it, and clicking a folder expands or collapses it.
 The `-`, `+` and `x` buttons in the sidebar header resize and close it, and the
 divider can be dragged. The wheel scrolls whichever side it is over. Hold Shift
-to select text for copying.
+while dragging to use the terminal's own selection instead.
 
 ## Appearance
 
@@ -161,11 +186,10 @@ numbers, and C/C++ keywords and types.
 
 ## Current limitations
 
-- No cut, copy, or paste commands (use your terminal's paste)
+- The clipboard is internal to Flint
 - Single-file editing only
 - Invalid UTF-8 bytes are shown as `?` and written back unchanged
 - Terminals smaller than 16x4 only show a "Terminal too small" notice
-- CRLF files are saved with LF endings
 - No configuration file
 - Designed for Linux/POSIX terminals
 
