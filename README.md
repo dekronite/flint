@@ -20,6 +20,8 @@
 - Selection with the keyboard or mouse, and copy, cut and paste
 - Auto indentation for C and bracket matching
 - Search and replace, with a prompt for every match or replace-all
+- Several files open at once, in split windows if you like
+- Line numbers (absolute or relative) and soft word wrap
 - File explorer sidebar with icons, folding, resizing and hidden-file toggle
 - Mouse support: click, scroll, and drag the sidebar border to resize it
 - Syntax highlighting for C, C++, and header files
@@ -29,7 +31,7 @@
 - UTF-8 text with correct cursor movement, wide characters and combining marks
 - Tab rendering with an 8-column tab stop
 - Saves through a temporary file, so a failed write never truncates your file
-- Unsaved-change protection when quitting or switching files
+- Unsaved-change protection when quitting or closing a file
 
 ## Build
 
@@ -57,10 +59,10 @@ Open an empty buffer with the explorer showing:
 ./flint
 ```
 
-Open a file:
+Open one or more files:
 
 ```sh
-./flint path/to/file
+./flint path/to/file another/file
 ```
 
 If the file does not exist, Flint opens an empty buffer with that name and
@@ -82,12 +84,36 @@ With no argument the explorer opens in the current directory.
 | Shift + arrows, Home, End, Page Up/Down | Select text |
 | Tab / Shift-Tab | Indent or unindent the selected lines |
 | `Ctrl-E` | Show, focus, or hide the file explorer |
-| `Ctrl-Q` | Quit (four presses are required with unsaved changes) |
+| `Ctrl-O` | Open a file in a new buffer |
+| `Ctrl-N` / `Ctrl-P` | Next or previous buffer |
+| `Ctrl-K` | Close the buffer (asks if it has unsaved changes) |
+| `Ctrl-W` | Window commands |
+| `Ctrl-T` | View options |
+| `Ctrl-Q` | Quit (four presses are required if any buffer has unsaved changes) |
 | Arrow keys | Move the cursor |
 | Home / End | Move to the start or end of the line |
 | Page Up / Page Down | Move one screen |
 | Enter | Insert a new line |
 | Backspace / Delete | Delete characters |
+
+### Windows
+
+Press `Ctrl-W`, then:
+
+| Key | Action |
+| --- | --- |
+| `-` | Split into two stacked windows |
+| `\|` | Split side by side |
+| Arrow keys | Move to the window in that direction |
+| `x` | Close the window |
+
+Each window keeps its own cursor, scroll position and status line. Clicking a
+window focuses it, and the wheel scrolls the window under the pointer.
+
+### View
+
+Press `Ctrl-T`, then `N` to cycle line numbers (absolute, relative, off) or `W`
+to toggle word wrap. Both are off at startup.
 
 ### Search
 
@@ -126,7 +152,8 @@ match:
 ## Explorer
 
 `Ctrl-E` opens the sidebar in the directory Flint was started from. While it
-has focus, every key goes to it except `Ctrl-S` and `Ctrl-Q`.
+has focus, it takes every key except `Ctrl-S`, `Ctrl-Q` and the buffer, window
+and view commands.
 
 | Key | Action |
 | --- | --- |
@@ -140,8 +167,8 @@ has focus, every key goes to it except `Ctrl-S` and `Ctrl-Q`.
 | `c` | Make the selected folder the root |
 | Esc | Give focus back to the text |
 
-Opening a file replaces the current one. If it has unsaved changes, Flint warns
-you first; press Enter again to discard them. The explorer closes automatically
+Opening a file puts it in its own buffer, or switches to it if it is already
+open. The explorer closes automatically
 on terminals narrower than 35 columns.
 
 ## Mouse
