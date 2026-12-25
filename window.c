@@ -7,7 +7,7 @@ struct win {
 	int split;                  /* 0 for a window, '-' or '|' for a node */
 	struct win *a, *b, *parent;
 	int buf;
-	int cx, cy, rowoff, coloff, wantrx;
+	int cx, cy, rowoff, rowsub, coloff, wantrx;
 	int x, y, w, h;             /* h counts the status line */
 };
 
@@ -30,6 +30,7 @@ static void winSave(struct win *w) {
 	w->cx = E.cx;
 	w->cy = E.cy;
 	w->rowoff = E.rowoff;
+	w->rowsub = E.rowsub;
 	w->coloff = E.coloff;
 	w->wantrx = E.wantrx;
 }
@@ -41,6 +42,7 @@ static void winLoad(struct win *w) {
 		E.cx = w->cx;
 		E.cy = w->cy;
 		E.rowoff = w->rowoff;
+		E.rowsub = w->rowsub;
 		E.coloff = w->coloff;
 		E.wantrx = w->wantrx;
 	}
@@ -201,9 +203,10 @@ void winMove(int key) {
 	int n = 0;
 	collect(root, list, &n, WIN_MAX);
 
-	int cy = focus->y, cx = focus->x;
-	if (E.cy >= E.rowoff && E.cy < E.rowoff + E.screenrows) cy += E.cy - E.rowoff;
-	if (E.rx >= E.coloff && E.rx < E.coloff + E.screencols) cx = E.xoff + E.rx - E.coloff;
+	int cy, cx;
+	editorCursorPos(&cy, &cx);
+	cy += focus->y;
+	cx += E.xoff;
 
 	struct win *best = NULL;
 	long bestscore = 0;
@@ -347,6 +350,10 @@ static struct win *winAt(int x, int y) {
  * A line just outside the window scrolls it. */
 static void placeCursor(int x, int line) {
 	E.wantrx = -1;
+	if (E.wrap) {
+		wrapClick(x - E.xoff, line);
+		return;
+	}
 
 	int filerow = line + E.rowoff;
 	if (filerow < 0) filerow = 0;
@@ -382,13 +389,17 @@ void winClick(int x, int y) {
 }
 
 static void scrollView(int lines) {
+	E.wantrx = -1;
+	if (E.wrap) {
+		wrapScrollBy(lines);
+		return;
+	}
 	E.rowoff += lines;
 	if (E.rowoff > E.numrows - 1) E.rowoff = E.numrows - 1;
 	if (E.rowoff < 0) E.rowoff = 0;
 	if (E.cy < E.rowoff) E.cy = E.rowoff;
 	if (E.cy >= E.rowoff + E.screenrows)
 		E.cy = E.rowoff + E.screenrows - 1;
-	E.wantrx = -1;
 	editorClampCursor();
 }
 

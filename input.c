@@ -78,6 +78,10 @@ void editorMoveCursor(int key) {
 			break;
 		case ARROW_UP:
 		case ARROW_DOWN:
+			if (E.wrap) {
+				wrapMove(key == ARROW_UP ? -1 : 1);
+				break;
+			}
 			if (E.wantrx < 0) E.wantrx = row ? editorRowCxToRx(row, E.cx) : 0;
 			if (key == ARROW_UP) {
 				if (E.cy != 0) E.cy--;
@@ -299,6 +303,11 @@ void editorProcessKeypress(void) {
 		case PAGE_UP:
 		case PAGE_DOWN:
 			{
+				if (E.wrap) {
+					for (int i = 0; i < E.screenrows; i++)
+						editorMoveCursor(c == PAGE_UP ? ARROW_UP : ARROW_DOWN);
+					break;
+				}
 				if (E.wantrx < 0)
 					E.wantrx = (E.cy < E.numrows) ? editorRowCxToRx(&E.row[E.cy], E.cx) : 0;
 				if (c == PAGE_UP) {

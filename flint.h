@@ -226,6 +226,8 @@ struct editorConfig {
 	int xoff;
 	int linenum;
 	int gutter;
+	int wrap;
+	int rowsub;                 /* first screen line shown of row rowoff */
 	int yoff;
 	int statusx, statusw;
 	int unfocused;
@@ -310,6 +312,17 @@ void winBufferClosed(int removed, int next);
 void winClick(int x, int y);
 void winDrag(int x, int y);
 void winWheel(int x, int y, int dir);
+
+int wrapLine(int filerow, int sub, int *start, int *end);
+int wrapFind(int filerow, int rx);
+int wrapBack(int *filerow, int *sub);
+int wrapForward(int *filerow, int *sub);
+int wrapCx(int filerow, int sub, int x);
+void wrapScroll(void);
+void wrapMove(int dir);
+void wrapClick(int x, int y);
+void wrapScrollBy(int lines);
+void editorCursorPos(int *y, int *x);
 
 void editorFind(void);
 

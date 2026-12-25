@@ -6,6 +6,12 @@ void editorScroll(void) {
 		E.rx = editorRowCxToRx(&E.row[E.cy], E.cx);
 	}
 
+	if (E.wrap) {
+		wrapScroll();
+		return;
+	}
+	E.rowsub = 0;
+
 	if (E.cy < E.rowoff) {
 		E.rowoff = E.cy;
 	}
@@ -20,9 +26,10 @@ void editorScroll(void) {
 	}
 }
 
-static int editorDrawRowText(struct abuf *ab, erow *row) {
+/* Draws the columns of a row from left up to limit and returns how many
+ * were written. */
+static int editorDrawRowText(struct abuf *ab, erow *row, int left, int limit) {
 	int col = 0, j = 0, current_color = -1;
-	int limit = E.coloff + E.screencols;
 	int from = 0, to = 0, eol = 0, marked = 0;
 	if (!E.unfocused) selectionSpan(row, &from, &to, &eol);
 
@@ -37,13 +44,13 @@ static int editorDrawRowText(struct abuf *ab, erow *row) {
 		int w = utf8CharWidth(&row->render[j], len);
 		unsigned char ch = row->render[j];
 
-		if (col + w <= E.coloff) {
+		if (col + w <= left) {
 			j += len;
 			col += w;
 			continue;
 		}
-		if (col < E.coloff || col + w > limit) {
-			int visible = (col < E.coloff) ? col + w - E.coloff : limit - col;
+		if (col < left || col + w > limit) {
+			int visible = (col < left) ? col + w - left : limit - col;
 			while (visible-- > 0) abAppend(ab, " ", 1);
 			j += len;
 			col += w;
@@ -80,13 +87,13 @@ static int editorDrawRowText(struct abuf *ab, erow *row) {
 		j += len;
 		col += w;
 	}
-	if (eol && col >= E.coloff && col < limit) {
+	if (eol && col >= left && col < limit) {
 		abAppendStr(ab, "\x1b[48;5;24m ");
 		col++;
 	}
 	abAppendStr(ab, "\x1b[39;49m");
 	if (col > limit) col = limit;
-	return col > E.coloff ? col - E.coloff : 0;
+	return col > left ? col - left : 0;
 }
 
 static void editorDrawGutter(struct abuf *ab, int filerow) {
@@ -139,14 +146,16 @@ static void editorDrawEmptyRow(struct abuf *ab, int y) {
 /* Draws the text area of the window in E. picture says whether this window
  * is the one showing its image. */
 void editorDrawRows(struct abuf *ab, int picture) {
+	int filerow = E.rowoff, sub = E.rowsub;
+
 	for (int y = 0; y < E.screenrows; y++) {
-		int left = E.xoff - E.gutter;
-		editorMoveTo(ab, E.yoff + y, left);
+		int edge = E.xoff - E.gutter;
+		editorMoveTo(ab, E.yoff + y, edge);
 
 		if (E.image.active) {
 			if (picture && E.image.repaint) {
 				abPad(ab, 0, E.screencols);
-				editorMoveTo(ab, E.yoff + y, left);
+				editorMoveTo(ab, E.yoff + y, edge);
 				imageDrawRow(ab, y);
 			} else if (!picture) {
 				int used = 0;
@@ -158,13 +167,29 @@ void editorDrawRows(struct abuf *ab, int picture) {
 			continue;
 		}
 
-		int filerow = y + E.rowoff;
-		editorDrawGutter(ab, filerow);
+		if (sub) abPad(ab, 0, E.gutter);
+		else editorDrawGutter(ab, filerow);
+
+		int left = E.coloff, limit = E.coloff + E.screencols;
+		int more = 0;
+		if (E.wrap) {
+			more = wrapLine(filerow, sub, &left, &limit);
+			/* the last screen line has room for a selected newline */
+			if (!more || limit > left + E.screencols) limit = left + E.screencols;
+		}
+
 		if (filerow >= E.numrows) {
 			editorDrawEmptyRow(ab, y);
 		} else {
-			int used = editorDrawRowText(ab, &E.row[filerow]);
+			int used = editorDrawRowText(ab, &E.row[filerow], left, limit);
 			abPad(ab, used, E.screencols);
+		}
+
+		if (more) {
+			sub++;
+		} else {
+			filerow++;
+			sub = 0;
 		}
 	}
 }
@@ -432,7 +457,9 @@ void editorRefreshScreen(void) {
 	editorDrawHelpBar(&ab);
 
 	if (!(E.fm.visible && E.fm.focused) && !E.image.active) {
-		editorMoveTo(&ab, E.yoff + E.cy - E.rowoff, E.xoff + E.rx - E.coloff);
+		int y, x;
+		editorCursorPos(&y, &x);
+		editorMoveTo(&ab, E.yoff + y, E.xoff + x);
 
 		abAppend(&ab, "\x1b[?25h", 6);
 	}

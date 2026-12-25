@@ -21,6 +21,8 @@ void initEditor(void) {
 	E.xoff = 0;
 	E.linenum = LINES_OFF;
 	E.gutter = 0;
+	E.wrap = 0;
+	E.rowsub = 0;
 	E.yoff = 0;
 	E.unfocused = 0;
 	E.helprows = 0;

@@ -4,7 +4,7 @@ struct buffer {
 	erow *row;
 	int numrows;
 	int cx, cy;
-	int rowoff, coloff;
+	int rowoff, rowsub, coloff;
 	int wantrx;
 	int dirty;
 	int crlf, noeol;
@@ -24,6 +24,7 @@ static void stash(struct buffer *b) {
 	b->cx = E.cx;
 	b->cy = E.cy;
 	b->rowoff = E.rowoff;
+	b->rowsub = E.rowsub;
 	b->coloff = E.coloff;
 	b->wantrx = E.wantrx;
 	b->dirty = E.dirty;
@@ -43,6 +44,7 @@ static void load(const struct buffer *b) {
 	E.cx = b->cx;
 	E.cy = b->cy;
 	E.rowoff = b->rowoff;
+	E.rowsub = b->rowsub;
 	E.coloff = b->coloff;
 	E.wantrx = b->wantrx;
 	E.dirty = b->dirty;
