@@ -190,8 +190,15 @@ void editorDrawStatusBar(struct abuf *ab) {
 	int namemax = width - rightw - dirtyw - pillWidth(0) - 1;
 	if (namemax < 1) namemax = 1;
 
+	char name[PATH_MAX + 32];
+	const char *file = E.filename ? E.filename : "[No Name]";
+	if (bufCount() > 1)
+		snprintf(name, sizeof(name), "%d/%d %s", bufCurrent() + 1, bufCount(), file);
+	else
+		snprintf(name, sizeof(name), "%s", file);
+
 	abAppendStr(ab, "\x1b[0;48;5;236m");
-	int used = drawPill(ab, 110, 235, E.filename ? E.filename : "[No Name]", namemax);
+	int used = drawPill(ab, 110, 235, name, namemax);
 	if (E.dirty) {
 		abAppend(ab, " ", 1);
 		used += 1 + drawPill(ab, 215, 235, "\xe2\x97\x8f", 1);
@@ -243,6 +250,10 @@ static const struct helpItem helpPrompt[] = {
 
 static const struct helpItem helpOverwrite[] = {
 	{"Y", "Overwrite"},      {"N", "Cancel"},
+};
+
+static const struct helpItem helpClose[] = {
+	{"Y", "Close"},          {"N", "Cancel"},
 };
 
 static const struct helpItem helpAsk[] = {
@@ -304,6 +315,10 @@ void editorDrawHelpBar(struct abuf *ab) {
 		case HELP_SELECT:
 			items = helpSelect;
 			n = HELP_COUNT(helpSelect);
+			break;
+		case HELP_CLOSE:
+			items = helpClose;
+			n = HELP_COUNT(helpClose);
 			break;
 		case HELP_OVERWRITE:
 			items = helpOverwrite;

@@ -262,18 +262,9 @@ void fmOpenFile(int idx) {
 		return;
 	}
 
-	if (E.dirty && (E.fm.pending == NULL || strcmp(E.fm.pending, e->path))) {
-		free(E.fm.pending);
-		E.fm.pending = strdup(e->path);
-		editorSetStatusMessage("Unsaved changes! Ctrl-S saves, Enter again discards them");
-		return;
-	}
-	free(E.fm.pending);
-	E.fm.pending = NULL;
-
 	char cwd[PATH_MAX];
 	char *target = (char *)fmDisplayPath(e->path, cwd, sizeof(cwd));
-	if (editorOpen(target) == -1) {
+	if (bufOpen(target) == -1) {
 		editorSetStatusMessage("Can't open: %s", strerror(errno));
 		return;
 	}
@@ -297,9 +288,6 @@ void fmResize(int delta) {
 }
 
 void fmToggle(void) {
-	free(E.fm.pending);
-	E.fm.pending = NULL;
-
 	if (E.fm.visible && E.fm.focused) {
 		E.fm.visible = 0;
 		E.fm.focused = 0;

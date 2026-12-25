@@ -105,6 +105,11 @@ static void replaceSelection(int c) {
 	undoGroupEnd();
 }
 
+static int isBufferKey(int c) {
+	return c == CTRL_KEY('o') || c == CTRL_KEY('n') || c == CTRL_KEY('p') ||
+		   c == CTRL_KEY('k');
+}
+
 void editorProcessKeypress(void) {
 	static int quit_times = FLINT_QUIT_TIMES;
 
@@ -127,8 +132,17 @@ void editorProcessKeypress(void) {
 	}
 
 	if (E.fm.visible && E.fm.focused && c != CTRL_KEY('q') &&
-			c != CTRL_KEY('s') && c != FM_TOGGLE_KEY) {
+			c != CTRL_KEY('s') && c != FM_TOGGLE_KEY && !isBufferKey(c)) {
 		fmProcessKey(c);
+		quit_times = FLINT_QUIT_TIMES;
+		return;
+	}
+
+	if (isBufferKey(c)) {
+		E.fm.focused = 0;
+		if (c == CTRL_KEY('o')) bufOpenPrompt();
+		else if (c == CTRL_KEY('k')) bufClose();
+		else bufCycle(c == CTRL_KEY('n') ? 1 : -1);
 		quit_times = FLINT_QUIT_TIMES;
 		return;
 	}
@@ -173,9 +187,11 @@ void editorProcessKeypress(void) {
 			break;
 
 		case CTRL_KEY('q'):
-			if (E.dirty && quit_times > 0) {
-				editorSetStatusMessage("WARNING!!! File has unsaved changes. "
-					"Press Ctrl-Q %d more times to quit.", quit_times);
+			if (bufDirtyCount() && quit_times > 0) {
+				int n = bufDirtyCount();
+				editorSetStatusMessage("WARNING!!! %d unsaved file%s. "
+					"Press Ctrl-Q %d more times to quit.", n, n == 1 ? "" : "s",
+					quit_times);
 				quit_times--;
 				return;
 			}

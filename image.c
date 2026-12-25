@@ -338,6 +338,18 @@ void imageClose(void) {
 	im->proto_known = known;
 }
 
+/* Takes the picture off the screen while its buffer stays open. */
+void imageHide(void) {
+	struct imageState *im = &E.image;
+	if (im->active && im->kitty_sent) {
+		char cmd[48];
+		int n = snprintf(cmd, sizeof(cmd), "\x1b_Ga=d,d=I,i=%d,q=2\x1b\\", KITTY_ID);
+		termWrite(cmd, n);
+		im->kitty_sent = 0;
+	}
+	im->drawn = 0;
+}
+
 void imageInvalidate(void) {
 	E.image.drawn = 0;
 }

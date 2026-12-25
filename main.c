@@ -36,7 +36,6 @@ void initEditor(void) {
 	E.fm.count = 0;
 	E.fm.cursor = 0;
 	E.fm.scroll = 0;
-	E.fm.pending = NULL;
 
 	if (getWindowSize(&E.termrows, &E.termcols) == -1) die("getWindowSize");
 	E.screencols = E.termcols;
@@ -47,6 +46,7 @@ void initEditor(void) {
 	sa.sa_flags = 0;
 	sigaction(SIGWINCH, &sa, NULL);
 
+	bufInit();
 	fmSetRoot(".");
 	editorUpdateLayout();
 }
@@ -65,26 +65,23 @@ static long long nowMs(void) {
 int main(int argc, char *argv[]) {
 	enableRawMode();
 	initEditor();
-	struct stat st;
-	if (argc >= 2 && stat(argv[1], &st) == 0 && S_ISDIR(st.st_mode)) {
-		fmSetRoot(argv[1]);
-		E.fm.visible = 1;
-		E.fm.focused = 1;
-		editorUpdateLayout();
-	} else if (argc >= 2) {
-		if (editorOpen(argv[1]) == -1) {
-			if (errno != ENOENT) die(argv[1]);
-			free(E.filename);
-			E.filename = strdup(argv[1]);
-			editorUpdateAbsPath();
-			editorSelectSyntaxHighlight();
-			editorSetStatusMessage("New file");
+	int files = 0;
+	for (int i = 1; i < argc; i++) {
+		struct stat st;
+		if (stat(argv[i], &st) == 0 && S_ISDIR(st.st_mode)) {
+			fmSetRoot(argv[i]);
+			E.fm.visible = 1;
+		} else {
+			if (bufOpen(argv[i]) == -1) die(argv[i]);
+			files++;
 		}
-	} else {
+	}
+	bufSwitch(0);
+	if (files == 0) {
 		E.fm.visible = 1;
 		E.fm.focused = 1;
-		editorUpdateLayout();
 	}
+	editorUpdateLayout();
 
 	long long last = 0;
 	while (1) {

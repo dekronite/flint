@@ -96,11 +96,6 @@ void fmDrawRow(struct abuf *ab, int y) {
 }
 
 void fmProcessKey(int c) {
-	if (c != '\r') {
-		free(E.fm.pending);
-		E.fm.pending = NULL;
-	}
-
 	int listrows = E.screenrows - FM_HEADER_ROWS;
 	if (listrows < 1) listrows = 1;
 	struct fmEntry *e = (E.fm.cursor < E.fm.count)

@@ -86,7 +86,8 @@ enum helpContext {
 	HELP_REPLACE_WITH,
 	HELP_REPLACE_ASK,
 	HELP_OVERWRITE,
-	HELP_SELECT
+	HELP_SELECT,
+	HELP_CLOSE
 };
 
 enum lineNumbers {
@@ -153,7 +154,6 @@ struct fmState {
 	int count;
 	int cursor;
 	int scroll;
-	char *pending;
 };
 
 struct imageState {
@@ -177,6 +177,26 @@ struct imageState {
 	size_t conv_len;
 	int conv_cols, conv_rows;
 	int kitty_sent;
+};
+
+struct undoOp {
+	int type, y, pos;
+	char *old, *new;
+	int oldlen, newlen;
+};
+
+struct undoStep {
+	struct undoOp *ops;
+	int nops, cap;
+	int cx0, cy0, cx1, cy1;
+	int kind;
+};
+
+struct undoState {
+	struct undoStep *steps;
+	int nsteps, capsteps, cur, saved;
+	int applying, group, nomerge, stepopen;
+	long bytes;
 };
 
 struct editorConfig {
@@ -207,6 +227,7 @@ struct editorConfig {
 	char *abspath;
 	struct fmState fm;
 	struct imageState image;
+	struct undoState undo;
 	int mouse_b, mouse_x, mouse_y, mouse_press;
 	struct termios orig_termios;
 };
@@ -262,6 +283,17 @@ void editorUpdateAbsPath(void);
 int editorOpen(char *filename);
 void editorSave(void);
 
+void bufInit(void);
+int bufCount(void);
+int bufCurrent(void);
+void bufUse(int i);
+void bufSwitch(int i);
+int bufOpen(const char *path);
+void bufOpenPrompt(void);
+void bufClose(void);
+void bufCycle(int dir);
+int bufDirtyCount(void);
+
 void editorFind(void);
 
 void textInsert(const char *s, int len);
@@ -303,6 +335,7 @@ int utf8Cols(const char *s);
 int imageOpen(FILE *fp, const char *path);
 void imageClose(void);
 void imageInvalidate(void);
+void imageHide(void);
 int imagePrepare(void);
 void imageDrawRow(struct abuf *ab, int y);
 void imageDraw(struct abuf *ab);
