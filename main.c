@@ -88,7 +88,9 @@ int main(int argc, char *argv[]) {
 	while (1) {
 		long long now = nowMs();
 		if (!inputPending() || now - last > 100) {
+			bracketsMark();
 			editorRefreshScreen();
+			bracketsRestore();
 			last = now;
 		}
 		editorProcessKeypress();

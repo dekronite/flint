@@ -274,6 +274,8 @@ int selectionMouse(void);
 
 int bracketIsCode(erow *row, int r);
 int bracketScan(int y, int r, int dir, char self, char other, int *my, int *mr);
+void bracketsMark(void);
+void bracketsRestore(void);
 
 const char *indentUnit(void);
 void editorNewlineIndent(void);
