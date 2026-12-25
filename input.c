@@ -145,10 +145,21 @@ static void windowCommand(void) {
 	}
 }
 
+static void viewCommand(void) {
+	int c = readMenuKey(HELP_VIEW, "View");
+	if (c == 'n' || c == 'N') {
+		E.linenum = (E.linenum + 1) % 3;
+	} else if (c == 'w' || c == 'W') {
+		E.wrap = !E.wrap;
+		editorSetStatusMessage("Word wrap %s", E.wrap ? "on" : "off");
+	}
+}
+
 /* Keys that work from the explorer and on images too. */
 static int isBufferKey(int c) {
 	return c == CTRL_KEY('o') || c == CTRL_KEY('n') || c == CTRL_KEY('p') ||
-		   c == CTRL_KEY('k') || c == CTRL_KEY('w');
+		   c == CTRL_KEY('k') || c == CTRL_KEY('w') ||
+		   c == CTRL_KEY('t');
 }
 
 void editorProcessKeypress(void) {
@@ -180,8 +191,9 @@ void editorProcessKeypress(void) {
 	}
 
 	if (isBufferKey(c)) {
-		E.fm.focused = 0;
-		if (c == CTRL_KEY('w')) windowCommand();
+		if (c != CTRL_KEY('t')) E.fm.focused = 0;
+		if (c == CTRL_KEY('t')) viewCommand();
+		else if (c == CTRL_KEY('w')) windowCommand();
 		else if (c == CTRL_KEY('o')) bufOpenPrompt();
 		else if (c == CTRL_KEY('k')) bufClose();
 		else bufCycle(c == CTRL_KEY('n') ? 1 : -1);
@@ -272,10 +284,6 @@ void editorProcessKeypress(void) {
 
 		case CTRL_KEY('y'):
 			editorRedo();
-			break;
-
-		case CTRL_KEY('t'):
-			E.linenum = (E.linenum + 1) % 3;
 			break;
 
 		case 0x1f:

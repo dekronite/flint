@@ -315,6 +315,11 @@ static const struct helpItem helpWindow[] = {
 	{"Esc", "Cancel"},
 };
 
+static const struct helpItem helpView[] = {
+	{"N", "Line numbers"},   {"W", "Wrap"},
+	{"Esc", "Cancel"},
+};
+
 static const struct helpItem helpAsk[] = {
 	{"Y", "Yes"},            {"N", "No"},
 	{"A", "All"},            {"Esc", "Stop"},
@@ -378,6 +383,10 @@ void editorDrawHelpBar(struct abuf *ab) {
 		case HELP_WINDOW:
 			items = helpWindow;
 			n = HELP_COUNT(helpWindow);
+			break;
+		case HELP_VIEW:
+			items = helpView;
+			n = HELP_COUNT(helpView);
 			break;
 		case HELP_CLOSE:
 			items = helpClose;

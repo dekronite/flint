@@ -88,7 +88,8 @@ enum helpContext {
 	HELP_OVERWRITE,
 	HELP_SELECT,
 	HELP_CLOSE,
-	HELP_WINDOW
+	HELP_WINDOW,
+	HELP_VIEW
 };
 
 enum lineNumbers {
