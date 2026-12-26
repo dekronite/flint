@@ -132,6 +132,9 @@ enum imageFormat {
 #define HL_DIFF          (1<<14)  /* coloured by first character */
 #define HL_RAWSPAN       (1<<15)  /* no escapes in multi-line strings */
 
+#define INDENT_BRACES (1<<0)   /* indent after { ( [ */
+#define INDENT_COLON  (1<<1)   /* indent after : */
+
 /* The lists are separated by spaces. */
 struct editorSyntax {
 	char *filetype;
@@ -147,6 +150,8 @@ struct editorSyntax {
 	const char *span3s, *span3e;
 	const char *quotes;         /* default " and ' */
 	const char *word;           /* extra characters allowed in words */
+	int indent;
+	const char *unit;           /* indent for a new file, default a tab */
 };
 
 extern struct editorSyntax HLDB[];

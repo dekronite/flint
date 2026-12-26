@@ -10,8 +10,8 @@ static int leading(const erow *row) {
 	return n;
 }
 
-static int isC(void) {
-	return E.syntax && !strcmp(E.syntax->filetype, "c");
+static int indents(int how) {
+	return E.syntax && (E.syntax->indent & how);
 }
 
 const char *indentUnit(void) {
@@ -28,6 +28,7 @@ const char *indentUnit(void) {
 		spaced++;
 		if (!width || n < width) width = n;
 	}
+	if (!spaced && !tabs && E.syntax && E.syntax->unit) return E.syntax->unit;
 	if (spaced <= tabs) return "\t";
 	if (width > 8) width = 8;
 	return spaces + 8 - width;
@@ -56,8 +57,11 @@ void editorNewlineIndent(void) {
 	if (!indent) return;
 	memcpy(indent, row->chars, lead);
 
-	char last = isC() ? lastCode(row, E.cx) : 0;
-	char close = last == '{' ? '}' : last == '(' ? ')' : last == '[' ? ']' : 0;
+	char last = lastCode(row, E.cx);
+	char close = 0;
+	if (indents(INDENT_BRACES))
+		close = last == '{' ? '}' : last == '(' ? ')' : last == '[' ? ']' : 0;
+	int deeper = close || (last == ':' && indents(INDENT_COLON));
 
 	undoGroupBegin();
 	int end = E.cx;
@@ -67,7 +71,10 @@ void editorNewlineIndent(void) {
 
 	editorInsertNewline();
 	if (lead) textInsert(indent, lead);
-	if (close) textInsert(indentUnit(), strlen(indentUnit()));
+	if (deeper) {
+		const char *unit = indentUnit();
+		textInsert(unit, strlen(unit));
+	}
 	if (split) {
 		int cx = E.cx, cy = E.cy;
 		editorInsertNewline();
@@ -80,7 +87,7 @@ void editorNewlineIndent(void) {
 }
 
 static int shouldDedent(void) {
-	if (!isC() || E.cy >= E.numrows || E.cx == 0) return 0;
+	if (!indents(INDENT_BRACES) || E.cy >= E.numrows || E.cx == 0) return 0;
 	if (E.cy > 0 && E.row[E.cy - 1].hl_open_comment) return 0;
 	for (int i = 0; i < E.cx; i++)
 		if (!isBlank(E.row[E.cy].chars[i])) return 0;

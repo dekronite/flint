@@ -3,6 +3,8 @@
 #define NUM HL_HIGHLIGHT_NUMBERS
 #define STR HL_HIGHLIGHT_STRINGS
 #define CODE (NUM | STR)
+#define BRACES INDENT_BRACES
+#define COLON INDENT_COLON
 
 #define LINE(s) .singleline_comment_start = s
 #define BLOCK(a, b) .multiline_comment_start = a, .multiline_comment_end = b
@@ -19,7 +21,7 @@ struct editorSyntax HLDB[] = {
 		"#include #define #undef #if #ifdef #ifndef #elif #else #endif #pragma",
 		"int long double float char unsigned signed void short bool auto size_t ssize_t "
 		"int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t FILE",
-		SLASHES, .flags = CODE},
+		SLASHES, .flags = CODE, .indent = BRACES},
 	{"c#", ".cs .csx",
 		"abstract as async await base break case catch checked class const continue default "
 		"delegate do else enum event explicit extern false finally fixed for foreach get goto "
@@ -29,13 +31,13 @@ struct editorSyntax HLDB[] = {
 		"where while yield",
 		"bool byte char decimal double dynamic float int long object sbyte short string uint "
 		"ulong ushort var void",
-		SLASHES, .flags = CODE},
+		SLASHES, .flags = CODE, .indent = BRACES},
 	{"objective-c", ".mm",
 		"if else for while do switch case default break continue return goto sizeof typedef "
 		"struct union enum static const extern self super nil YES NO @interface @implementation "
 		"@protocol @property @synthesize @end @selector @autoreleasepool @try @catch #import",
 		"int long double float char unsigned signed void short id BOOL NSString NSInteger",
-		SLASHES, .flags = CODE},
+		SLASHES, .flags = CODE, .indent = BRACES},
 	{"d", ".d .di",
 		"abstract alias assert auto break case cast catch class const continue debug default "
 		"delegate do else enum export extern false final finally for foreach function goto if "
@@ -44,21 +46,21 @@ struct editorSyntax HLDB[] = {
 		"synchronized template this throw true try union unittest version while with",
 		"bool byte ubyte short ushort int uint long ulong float double real char wchar dchar "
 		"void string size_t",
-		SLASHES, .flags = CODE},
+		SLASHES, .flags = CODE, .indent = BRACES},
 	{"java", ".java",
 		"abstract assert break case catch class const continue default do else enum extends "
 		"false final finally for goto if implements import instanceof interface native new "
 		"null package private protected public record return static strictfp super switch "
 		"synchronized this throw throws transient true try var volatile while yield",
 		"boolean byte char double float int long short void String Object Integer",
-		SLASHES, .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE},
+		SLASHES, .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE, .indent = BRACES},
 	{"javascript", ".js .jsx .mjs .cjs",
 		"async await break case catch class const continue debugger default delete do else "
 		"export extends false finally for from function get if import in instanceof let new "
 		"null of return set static super switch this throw true try typeof undefined var void "
 		"while with yield",
 		"Array Boolean Date Error JSON Map Math Number Object Promise RegExp Set String Symbol",
-		SLASHES, .span2s = "`", .span2e = "`", .flags = CODE},
+		SLASHES, .span2s = "`", .span2e = "`", .flags = CODE, .indent = BRACES},
 	{"typescript", ".ts .tsx .mts .cts",
 		"abstract as async await break case catch class const continue debugger declare default "
 		"delete do else enum export extends false finally for from function get if implements "
@@ -66,21 +68,21 @@ struct editorSyntax HLDB[] = {
 		"protected public readonly return satisfies set static super switch this throw true try "
 		"type typeof undefined var void while yield",
 		"any bigint boolean never number object string symbol unknown Array Promise Record",
-		SLASHES, .span2s = "`", .span2e = "`", .flags = CODE},
+		SLASHES, .span2s = "`", .span2e = "`", .flags = CODE, .indent = BRACES},
 	{"go", ".go",
 		"break case chan const continue default defer else fallthrough for func go goto if "
 		"import interface map package range return select struct switch type var true false "
 		"nil iota",
 		"any bool byte complex64 complex128 error float32 float64 int int8 int16 int32 int64 "
 		"rune string uint uint8 uint16 uint32 uint64 uintptr",
-		SLASHES, .span2s = "`", .span2e = "`", .flags = CODE | HL_RAWSPAN},
+		SLASHES, .span2s = "`", .span2e = "`", .flags = CODE | HL_RAWSPAN, .indent = BRACES},
 	{"rust", ".rs",
 		"as async await break const continue crate dyn else enum extern false fn for if impl in "
 		"let loop match mod move mut pub ref return self Self static struct super trait true "
 		"type unsafe use where while",
 		"bool char f32 f64 i8 i16 i32 i64 i128 isize str u8 u16 u32 u64 u128 usize String Vec "
 		"Option Result Box Some None Ok Err",
-		SLASHES, .flags = CODE | HL_CHARQUOTE},
+		SLASHES, .flags = CODE | HL_CHARQUOTE, .indent = BRACES},
 	{"swift", ".swift",
 		"actor as associatedtype async await break case catch class continue default defer "
 		"deinit do else enum extension fallthrough false fileprivate for func guard if import "
@@ -88,27 +90,27 @@ struct editorSyntax HLDB[] = {
 		"return self Self static struct subscript super switch throw throws true try typealias "
 		"var where while",
 		"Any Array Bool Character Dictionary Double Float Int Optional Set String UInt Void",
-		SLASHES, .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE},
+		SLASHES, .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE, .indent = BRACES},
 	{"kotlin", ".kt .kts",
 		"abstract actual as break by class companion const constructor continue data do else "
 		"enum expect false final for fun if import in init inline interface internal is lateinit "
 		"null object open operator override package private protected public return sealed "
 		"super suspend this throw true try typealias val var vararg when where while",
 		"Any Array Boolean Byte Char Double Float Int List Long Map Short String Unit",
-		SLASHES, .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE},
+		SLASHES, .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE, .indent = BRACES},
 	{"scala", ".scala .sbt",
 		"abstract case catch class def do else enum extends false final finally for forSome "
 		"given if implicit import lazy match new null object override package private protected "
 		"return sealed super then this throw trait true try type using val var while with yield",
 		"Any Boolean Byte Char Double Float Int List Long Map Option Short String Unit",
-		SLASHES, .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE | HL_CHARQUOTE},
+		SLASHES, .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE | HL_CHARQUOTE, .indent = BRACES},
 	{"groovy", ".groovy .gradle Jenkinsfile",
 		"abstract as assert break case catch class continue def default do else enum extends "
 		"false final finally for if implements import in instanceof interface new null package "
 		"private protected public return static super switch this throw throws trait true try "
 		"while",
 		"boolean byte char double float int long short void String",
-		SLASHES, .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE},
+		SLASHES, .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE, .indent = BRACES},
 	{"dart", ".dart",
 		"abstract as assert async await break case catch class const continue covariant default "
 		"deferred do else enum export extends extension external factory false final finally "
@@ -116,7 +118,7 @@ struct editorSyntax HLDB[] = {
 		"part required rethrow return set static super switch this throw true try typedef var "
 		"while with yield",
 		"bool double dynamic int num void Future List Map Set String Stream",
-		SLASHES, .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE},
+		SLASHES, .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE, .indent = BRACES},
 	{"zig", ".zig .zon",
 		"addrspace align allowzero and anyframe asm break catch comptime const continue defer "
 		"else enum errdefer error export extern false fn for if inline noalias null opaque or "
@@ -124,13 +126,13 @@ struct editorSyntax HLDB[] = {
 		"undefined union unreachable usingnamespace var volatile while",
 		"anyerror anytype bool comptime_int f16 f32 f64 i8 i16 i32 i64 isize noreturn type u8 "
 		"u16 u32 u64 usize void",
-		LINE("//"), .flags = CODE},
+		LINE("//"), .flags = CODE, .indent = BRACES},
 	{"v", ".vv .vsh",
 		"as asm assert atomic break const continue defer else enum false fn for go goto if "
 		"import in interface is lock match module mut none or pub return rlock select shared "
 		"sizeof spawn static struct true type union unsafe volatile",
 		"bool byte f32 f64 i8 i16 int i64 rune string u8 u16 u32 u64 voidptr",
-		SLASHES, .flags = CODE},
+		SLASHES, .flags = CODE, .indent = BRACES},
 	{"solidity", ".sol",
 		"abstract anonymous assembly break constant constructor continue contract delete do "
 		"else emit enum error event external fallback false for function if immutable import "
@@ -138,7 +140,7 @@ struct editorSyntax HLDB[] = {
 		"pragma private public pure receive return returns revert storage struct this true try "
 		"unchecked using view virtual while",
 		"address bool bytes bytes32 int int256 string uint uint8 uint256",
-		SLASHES, .flags = CODE},
+		SLASHES, .flags = CODE, .indent = BRACES},
 	{"apex", ".cls .trigger .apex",
 		"abstract break catch class continue delete do else enum extends false final finally "
 		"for global if implements insert instanceof interface new null override private "
@@ -146,39 +148,39 @@ struct editorSyntax HLDB[] = {
 		"true try update upsert virtual while with without",
 		"blob boolean date datetime decimal double id integer list long map object set sobject "
 		"string time void",
-		SLASHES, .flags = CODE | HL_NOCASE},
+		SLASHES, .flags = CODE | HL_NOCASE, .indent = BRACES},
 	{"actionscript", ".as",
 		"break case catch class const continue default delete do else extends false finally for "
 		"function if implements import in interface internal is new null override package "
 		"private protected public return static super switch this throw true try var while",
 		"Array Boolean int Number Object String uint void",
-		SLASHES, .flags = CODE},
+		SLASHES, .flags = CODE, .indent = BRACES},
 	{"haxe", ".hx",
 		"abstract break case cast catch class continue default do dynamic else enum extends "
 		"extern false final for function if implements import in inline interface macro new "
 		"null override package private public return static super switch this throw true try "
 		"typedef untyped using var while",
 		"Array Bool Dynamic Float Int String Void",
-		SLASHES, .flags = CODE},
+		SLASHES, .flags = CODE, .indent = BRACES},
 	{"glsl", ".glsl .vert .frag .geom .comp .tesc .tese",
 		"attribute break case const continue default discard do else false flat for if in inout "
 		"layout out precision return smooth struct switch true uniform varying while #version "
 		"#define #include #ifdef #ifndef #endif",
 		"bool int uint float double void vec2 vec3 vec4 ivec2 ivec3 ivec4 mat2 mat3 mat4 "
 		"sampler2D samplerCube",
-		SLASHES, .flags = CODE},
+		SLASHES, .flags = CODE, .indent = BRACES},
 	{"hlsl", ".hlsl .fx .fxh",
 		"break case cbuffer const continue default discard do else false for if in inout out "
 		"register return static struct switch tbuffer technique pass true uniform while "
 		"#define #include #ifdef #ifndef #endif",
 		"bool int uint float half double void float2 float3 float4 float4x4 Texture2D "
 		"SamplerState",
-		SLASHES, .flags = CODE},
+		SLASHES, .flags = CODE, .indent = BRACES},
 	{"cuda", ".cu .cuh",
 		"if else for while do switch case break continue return struct typedef static const "
 		"template class namespace #include #define __global__ __device__ __host__ __shared__",
 		"int long float double char void bool unsigned size_t dim3",
-		SLASHES, .flags = CODE},
+		SLASHES, .flags = CODE, .indent = BRACES},
 	{"verilog", ".v .vh .sv .svh",
 		"always always_comb always_ff assign begin case casex casez default else end endcase "
 		"endfunction endmodule endtask for function generate if initial inout input module "
@@ -190,17 +192,17 @@ struct editorSyntax HLDB[] = {
 		"enum extend extensions import map message oneof option optional package repeated "
 		"required reserved returns rpc service stream syntax true false",
 		"bool bytes double fixed32 fixed64 float int32 int64 sint32 sint64 string uint32 uint64",
-		SLASHES, .flags = CODE},
+		SLASHES, .flags = CODE, .indent = BRACES},
 	{"thrift", ".thrift",
 		"const enum exception extends include list map namespace oneway optional required "
 		"service set struct throws typedef union",
 		"binary bool byte double i16 i32 i64 string void",
-		SLASHES, .line2 = "#", .flags = CODE},
+		SLASHES, .line2 = "#", .flags = CODE, .indent = BRACES},
 	{"graphql", ".graphql .gql",
 		"directive enum extend fragment implements input interface mutation on query scalar "
 		"schema subscription type union true false null",
 		"Boolean Float ID Int String",
-		LINE("#"), .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE},
+		LINE("#"), .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE, .indent = BRACES},
 
 	/* scripting */
 	{"python", ".py .pyw .pyi SConstruct",
@@ -209,31 +211,31 @@ struct editorSyntax HLDB[] = {
 		"while with yield True False None self",
 		"bool bytes dict float frozenset int list object set str tuple type",
 		LINE("#"), .span2s = "\"\"\"", .span2e = "\"\"\"",
-		.span3s = "'''", .span3e = "'''", .flags = CODE},
+		.span3s = "'''", .span3e = "'''", .flags = CODE, .indent = BRACES | COLON, .unit = "    "},
 	{"cython", ".pyx .pxd .pxi",
 		"and as assert break cdef cimport class continue cpdef ctypedef def del elif else "
 		"except extern finally for from global if import in is lambda nogil not or pass raise "
 		"return try while with yield True False None",
 		"bint char double float int long short unsigned void object list dict str",
 		LINE("#"), .span2s = "\"\"\"", .span2e = "\"\"\"",
-		.span3s = "'''", .span3e = "'''", .flags = CODE},
+		.span3s = "'''", .span3e = "'''", .flags = CODE, .indent = BRACES | COLON, .unit = "    "},
 	{"starlark", ".bzl .bazel .star BUILD WORKSPACE",
 		"and break continue def elif else for if in lambda load not or pass return True False "
 		"None",
 		"dict list str int bool tuple",
-		LINE("#"), .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE},
+		LINE("#"), .span2s = "\"\"\"", .span2e = "\"\"\"", .flags = CODE, .indent = BRACES | COLON, .unit = "    "},
 	{"ruby", ".rb .rake .gemspec .ru Rakefile Gemfile Vagrantfile Podfile",
 		"BEGIN END alias and begin break case class def defined? do else elsif end ensure false "
 		"for if in module next nil not or redo require require_relative rescue retry return "
 		"self super then true undef unless until when while yield attr_accessor attr_reader",
 		"Array Float Hash Integer Proc Range String Symbol",
-		LINE("#"), .span2s = "=begin", .span2e = "=end", .word = "?", .flags = CODE},
+		LINE("#"), .span2s = "=begin", .span2e = "=end", .word = "?", .flags = CODE, .indent = BRACES},
 	{"crystal", ".cr",
 		"abstract alias as begin break case class def do else elsif end ensure enum extend "
 		"false for fun if in include lib macro module next nil of out private protected require "
 		"rescue return self struct super then true type union unless until when while yield",
 		"Array Bool Char Float64 Hash Int32 Int64 String Symbol",
-		LINE("#"), .word = "?", .flags = CODE},
+		LINE("#"), .word = "?", .flags = CODE, .indent = BRACES},
 	{"php", ".php .phtml .php5",
 		"abstract and array as break case catch class clone const continue declare default do "
 		"echo else elseif empty enum extends false final finally fn for foreach function global "
@@ -241,44 +243,44 @@ struct editorSyntax HLDB[] = {
 		"null or print private protected public readonly require require_once return static "
 		"switch throw trait true try unset use var while xor yield",
 		"bool float int iterable mixed object string void",
-		SLASHES, .line2 = "#", .flags = CODE | HL_DOLLAR | HL_NOCASE},
+		SLASHES, .line2 = "#", .flags = CODE | HL_DOLLAR | HL_NOCASE, .indent = BRACES},
 	{"hack", ".hack .hhi",
 		"abstract as async await break case catch class const continue do echo else enum "
 		"extends final finally for foreach function if implements interface namespace new null "
 		"private protected public return static switch throw trait true false try use while",
 		"arraykey bool float int mixed num string vec dict keyset void",
-		SLASHES, .line2 = "#", .flags = CODE | HL_DOLLAR},
+		SLASHES, .line2 = "#", .flags = CODE | HL_DOLLAR, .indent = BRACES},
 	{"perl", ".pl .pm .t",
 		"my our local sub if elsif else unless while until for foreach do last next redo return "
 		"use no package require BEGIN END and or not eq ne lt gt le ge cmp print printf die "
 		"warn",
 		"chomp defined delete each exists grep join keys map push pop shift sort split values",
 		LINE("#"), .span2s = "=pod", .span2e = "=cut",
-		.flags = CODE | HL_DOLLAR | HL_SPACE_COMMENT},
+		.flags = CODE | HL_DOLLAR | HL_SPACE_COMMENT, .indent = BRACES},
 	{"raku", ".raku .rakumod .p6",
 		"my our has sub method class role grammar rule token regex if elsif else unless while "
 		"until for loop repeat last next redo return use unit module multi proto given when "
 		"gather take say",
 		"Int Str Num Rat Bool Array Hash",
-		LINE("#"), .flags = CODE | HL_DOLLAR | HL_SPACE_COMMENT},
+		LINE("#"), .flags = CODE | HL_DOLLAR | HL_SPACE_COMMENT, .indent = BRACES},
 	{"lua", ".lua .rockspec",
 		"and break do else elseif end false for function goto if in local nil not or repeat "
 		"return then true until while",
 		"assert error ipairs pairs pcall print require select setmetatable string table "
 		"tonumber tostring type",
-		LINE("--"), BLOCK("--[[", "]]"), .span2s = "[[", .span2e = "]]", .flags = CODE | HL_RAWSPAN},
+		LINE("--"), BLOCK("--[[", "]]"), .span2s = "[[", .span2e = "]]", .flags = CODE | HL_RAWSPAN, .indent = BRACES},
 	{"r", ".r .rmd .rprofile",
 		"if else for while repeat function return next break in TRUE FALSE NULL NA Inf NaN "
 		"library require source",
 		"c list vector matrix data.frame factor character numeric integer logical",
-		.word = ".", HASH},
+		.word = ".", HASH, .indent = BRACES},
 	{"julia", ".jl",
 		"abstract baremodule begin break catch const continue do else elseif end export false "
 		"finally for function global if import let local macro module mutable nothing primitive "
 		"quote return struct true try type using where while",
 		"Any Array Bool Char Dict Float32 Float64 Int Int32 Int64 String Symbol Tuple Vector",
 		LINE("#"), BLOCK("#=", "=#"), .span2s = "\"\"\"", .span2e = "\"\"\"",
-		.flags = CODE | HL_CHARQUOTE},
+		.flags = CODE | HL_CHARQUOTE, .indent = BRACES},
 	{"matlab", ".m",
 		"break case catch classdef continue else elseif end enumeration events for function "
 		"global if methods otherwise parfor persistent properties return spmd switch try while "
@@ -290,24 +292,24 @@ struct editorSyntax HLDB[] = {
 		"break continue exit local export readonly declare unset shift source alias eval exec "
 		"set trap",
 		"cd echo printf read test mkdir rm cp mv cat grep sed awk find",
-		LINE("#"), .flags = CODE | HL_DOLLAR | HL_SPACE_COMMENT},
+		LINE("#"), .flags = CODE | HL_DOLLAR | HL_SPACE_COMMENT, .indent = BRACES},
 	{"fish", ".fish",
 		"and begin break builtin case command continue else end exit for function if in not or "
 		"return set source switch while",
 		"abbr argparse cd echo math read string test",
-		LINE("#"), .flags = CODE | HL_DOLLAR | HL_SPACE_COMMENT},
+		LINE("#"), .flags = CODE | HL_DOLLAR | HL_SPACE_COMMENT, .indent = BRACES},
 	{"nushell", ".nu",
 		"alias break const continue def else export extern for if let loop match module mut "
 		"overlay return source try use while true false null",
 		"bool date filesize float int list record string table",
-		LINE("#"), .flags = CODE | HL_DOLLAR},
+		LINE("#"), .flags = CODE | HL_DOLLAR, .indent = BRACES},
 	{"powershell", ".ps1 .psm1 .psd1",
 		"begin break catch class continue data do dynamicparam else elseif end enum exit filter "
 		"finally for foreach from function if in param process return switch throw trap try "
 		"until using while",
 		"string int long bool double array hashtable switch",
 		LINE("#"), BLOCK("<#", "#>"), .word = "-",
-		.flags = CODE | HL_DOLLAR | HL_NOCASE | HL_NOESCAPE},
+		.flags = CODE | HL_DOLLAR | HL_NOCASE | HL_NOESCAPE, .indent = BRACES},
 	{"batch", ".bat .cmd",
 		"call cd choice cls copy del do echo else endlocal errorlevel exist exit for goto if in "
 		"md mkdir move not pause popd pushd rd ren rmdir set setlocal shift start type",
@@ -319,17 +321,17 @@ struct editorSyntax HLDB[] = {
 		"if incr lappend lindex list llength namespace proc puts return set source string "
 		"switch unset uplevel upvar variable while",
 		"dict file info regexp regsub",
-		LINE("#"), .flags = NUM | STR | HL_DOLLAR | HL_BOL_COMMENT},
+		LINE("#"), .flags = NUM | STR | HL_DOLLAR | HL_BOL_COMMENT, .indent = BRACES},
 	{"awk", ".awk",
 		"BEGIN END break continue delete do else exit for function if in next nextfile print "
 		"printf return while getline",
 		"gsub index length match split sprintf sub substr tolower toupper NF NR FS OFS",
-		LINE("#"), .flags = CODE | HL_DOLLAR},
+		LINE("#"), .flags = CODE | HL_DOLLAR, .indent = BRACES},
 	{"autohotkey", ".ahk",
 		"break case class continue else for global if loop return static switch throw try "
 		"until while local",
 		"Send Click MsgBox Run Sleep WinActivate",
-		LINE(";"), BLOCK("/*", "*/"), .flags = CODE | HL_NOCASE | HL_NOESCAPE},
+		LINE(";"), BLOCK("/*", "*/"), .flags = CODE | HL_NOCASE | HL_NOESCAPE, .indent = BRACES},
 	{"applescript", ".applescript .scpt",
 		"and as considering else end error exit from global if ignoring in is local my not of "
 		"on or property repeat return set tell then to try use using while with",
@@ -340,7 +342,7 @@ struct editorSyntax HLDB[] = {
 		"func if in is match not or pass return self signal static super var void while true "
 		"false null @export @onready",
 		"bool int float String Array Dictionary Node Vector2 Vector3",
-		HASH},
+		HASH, .indent = BRACES | COLON},
 	{"coffeescript", ".coffee",
 		"and break by catch class continue delete do else extends false finally for if in is "
 		"isnt new no not null of off on or return super switch then this throw true try typeof "
@@ -351,7 +353,7 @@ struct editorSyntax HLDB[] = {
 		"import property signal function var let const if else for while return true false "
 		"null readonly required alias on",
 		"bool color int real string url Item Rectangle Text",
-		SLASHES, .flags = CODE},
+		SLASHES, .flags = CODE, .indent = BRACES},
 
 	/* functional and lisp */
 	{"haskell", ".hs .lhs",
@@ -393,12 +395,12 @@ struct editorSyntax HLDB[] = {
 		"and as assert else external false for fun if in include let module mutable nonrec of "
 		"open rec switch to true try type when while",
 		"array bool float int list option string unit",
-		SLASHES, .flags = CODE | HL_CHARQUOTE},
+		SLASHES, .flags = CODE | HL_CHARQUOTE, .indent = BRACES},
 	{"rescript", ".res .resi",
 		"and as assert else exception external false for if in include let module mutable of "
 		"open rec switch to true try type when while async await",
 		"array bool float int list option string unit",
-		SLASHES, .span2s = "`", .span2e = "`", .flags = CODE | HL_CHARQUOTE},
+		SLASHES, .span2s = "`", .span2e = "`", .flags = CODE | HL_CHARQUOTE, .indent = BRACES},
 	{"idris", ".idr",
 		"case data do else if import in interface implementation let module of record then "
 		"total where with public export",
@@ -536,7 +538,7 @@ struct editorSyntax HLDB[] = {
 		"while xor yield true false",
 		"bool char float int int8 int16 int32 int64 seq string uint",
 		LINE("#"), BLOCK("#[", "]#"), .span2s = "\"\"\"", .span2e = "\"\"\"",
-		.flags = CODE | HL_RAWSPAN | HL_CHARQUOTE},
+		.flags = CODE | HL_RAWSPAN | HL_CHARQUOTE, .indent = COLON, .unit = "    "},
 
 	/* data science and query */
 	{"sql", ".sql .ddl .dml .psql",
@@ -581,18 +583,18 @@ struct editorSyntax HLDB[] = {
 		"align-items background border bottom color display flex font font-family font-size "
 		"font-weight grid height justify-content left margin max-width min-width opacity "
 		"overflow padding position right text-align top transform transition width z-index",
-		BLOCK("/*", "*/"), .word = "-", .flags = CODE},
+		BLOCK("/*", "*/"), .word = "-", .flags = CODE, .indent = BRACES},
 	{"scss", ".scss .sass",
 		"@charset @each @else @extend @for @forward @function @if @import @include @media @mixin "
 		"@return @use @while important",
 		"align-items background border color display flex font font-size height margin padding "
 		"position width",
-		SLASHES, .word = "-", .flags = CODE | HL_DOLLAR},
+		SLASHES, .word = "-", .flags = CODE | HL_DOLLAR, .indent = BRACES},
 	{"less", ".less",
 		"@import @media @keyframes when important",
 		"align-items background border color display flex font font-size height margin padding "
 		"position width",
-		SLASHES, .word = "-", .flags = CODE},
+		SLASHES, .word = "-", .flags = CODE, .indent = BRACES},
 	{"stylus", ".styl",
 		"if else for in return unless @import @media @keyframes",
 		"background border color display font height margin padding position width",
@@ -631,11 +633,11 @@ struct editorSyntax HLDB[] = {
 
 	/* config, build and devops */
 	{"json", ".json .jsonl .geojson .webmanifest composer.lock", "true false null", NULL,
-		.quotes = "\"", .flags = CODE | HL_KEYS},
+		.quotes = "\"", .flags = CODE | HL_KEYS, .indent = BRACES},
 	{"jsonc", ".jsonc .json5", "true false null", NULL,
-		SLASHES, .flags = CODE | HL_KEYS},
+		SLASHES, .flags = CODE | HL_KEYS, .indent = BRACES},
 	{"yaml", ".yml .yaml .clang-format", "true false null yes no on off", NULL,
-		LINE("#"), .flags = CODE | HL_KEYS | HL_SPACE_COMMENT},
+		LINE("#"), .flags = CODE | HL_KEYS | HL_SPACE_COMMENT, .indent = COLON, .unit = "  "},
 	{"toml", ".toml Pipfile", "true false", NULL,
 		LINE("#"), .span2s = "\"\"\"", .span2e = "\"\"\"",
 		.flags = CODE | HL_KEYS | HL_SECTIONS},
@@ -654,7 +656,7 @@ struct editorSyntax HLDB[] = {
 		"include install macro message option project set target_include_directories "
 		"target_link_libraries while",
 		"PUBLIC PRIVATE INTERFACE REQUIRED STATIC SHARED ON OFF",
-		LINE("#"), .flags = CODE | HL_DOLLAR | HL_NOCASE},
+		LINE("#"), .flags = CODE | HL_DOLLAR | HL_NOCASE, .indent = BRACES},
 	{"meson", "meson.build meson_options.txt",
 		"if elif else endif foreach endforeach and or not true false",
 		"project executable library dependency subdir", HASH},
@@ -668,19 +670,19 @@ struct editorSyntax HLDB[] = {
 		"data locals module output provider resource terraform variable for in if dynamic true "
 		"false null",
 		"string number bool list map set object",
-		SLASHES, .line2 = "#", .word = "-", .flags = CODE | HL_KEYS},
+		SLASHES, .line2 = "#", .word = "-", .flags = CODE | HL_KEYS, .indent = BRACES},
 	{"nix", ".nix",
 		"assert else if import in inherit let or rec then with true false null", NULL,
 		LINE("#"), BLOCK("/*", "*/"), .span2s = "''", .span2e = "''",
-		.quotes = "\"", .word = "-'", .flags = CODE},
+		.quotes = "\"", .word = "-'", .flags = CODE, .indent = BRACES},
 	{"puppet", ".pp",
 		"and case class default define elsif else false if in inherits node or true undef "
 		"unless", "file package service exec user group",
-		LINE("#"), BLOCK("/*", "*/"), .flags = CODE | HL_DOLLAR},
+		LINE("#"), BLOCK("/*", "*/"), .flags = CODE | HL_DOLLAR, .indent = BRACES},
 	{"nginx", "nginx.conf .nginx",
 		"server location listen server_name root index proxy_pass upstream include return "
 		"rewrite if set http events", "on off",
-		LINE("#"), .flags = CODE | HL_DOLLAR | HL_SPACE_COMMENT},
+		LINE("#"), .flags = CODE | HL_DOLLAR | HL_SPACE_COMMENT, .indent = BRACES},
 	{"apache", ".htaccess httpd.conf apache2.conf",
 		"ServerName ServerRoot DocumentRoot Listen Directory VirtualHost RewriteEngine "
 		"RewriteRule RewriteCond Require Options AllowOverride", "On Off",
