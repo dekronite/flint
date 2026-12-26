@@ -38,6 +38,7 @@
 #define FM_MIN_EDITOR_COLS 20
 #define FM_RESIZE_STEP 2
 #define FM_HEADER_ROWS 2
+#define FM_BUTTONS_WIDTH 7       /* " - + x " at the right of the header */
 
 #define FLINT_HELP_ROWS 2
 #define FLINT_HELP_MIN_TERMROWS 10

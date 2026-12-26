@@ -18,7 +18,7 @@ static const char *fmIcon(const struct fmEntry *e) {
 }
 
 static void fmDrawTitle(struct abuf *ab, int w) {
-	int tcols = w - 9;
+	int tcols = w - FM_BUTTONS_WIDTH;
 	int caps = E.nerd ? 2 : 0;
 	int text = tcols - caps - 2;
 	int used = 0;
@@ -228,12 +228,13 @@ void fmHandleMouse(void) {
 	if (E.fm.visible && x < E.fm.width) {
 		E.fm.focused = 1;
 		if (y == 0) {
-			int bx = x - (E.fm.width - 9);
-			if (bx >= 0 && bx < 3) {
+			/* each button is its sign and the space before it */
+			int bx = x - (E.fm.width - FM_BUTTONS_WIDTH);
+			if (bx >= 0 && bx < 2) {
 				fmResize(-FM_RESIZE_STEP * 2);
-			} else if (bx >= 3 && bx < 6) {
+			} else if (bx >= 2 && bx < 4) {
 				fmResize(FM_RESIZE_STEP * 2);
-			} else if (bx >= 6 && bx < 9) {
+			} else if (bx >= 4) {
 				E.fm.visible = 0;
 				E.fm.focused = 0;
 				editorUpdateLayout();
