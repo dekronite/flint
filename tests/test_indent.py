@@ -33,6 +33,35 @@ class Indent(EditorTest):
         ed.send(UNDO, UNDO)
         self.assertEqual(self.saved(ed), "f() {}\n")
 
+    def test_after_colon(self):
+        ed = self.open("def f(x):  # why:\n", name="t.py")
+        ed.send(END, "\r", "y")
+        self.assertEqual(self.saved(ed), "def f(x):  # why:\n    y\n")
+
+    def test_colon_keeps_existing_width(self):
+        ed = self.open("if a:\n  b\nif c:\n", name="t.py")
+        ed.send(DOWN, DOWN, END, "\r", "d")
+        self.assertEqual(self.saved(ed), "if a:\n  b\nif c:\n  d\n")
+
+    def test_yaml_uses_two_spaces(self):
+        ed = self.open("key:\n", name="t.yaml")
+        ed.send(END, "\r", "v")
+        self.assertEqual(self.saved(ed), "key:\n  v\n")
+
+    def test_brackets_in_other_languages(self):
+        ed = self.open("x = [\n", name="t.py")
+        ed.send(END, "\r", "1")
+        self.assertEqual(self.saved(ed), "x = [\n    1\n")
+        ed = self.open("", name="t.js")
+        ed.send(*"f({")
+        ed.send("\r", "a", "\r", "}")
+        self.assertEqual(self.saved(ed), "f({\n\ta\n}\n")
+
+    def test_colon_in_c_does_not_indent(self):
+        ed = self.open("a:\n")
+        ed.send(END, "\r", "b")
+        self.assertEqual(self.saved(ed), "a:\nb\n")
+
     def test_copies_indent_and_ignores_comments(self):
         ed = self.open("\ta(); // {\n")
         ed.send(END, "\r", "b")
