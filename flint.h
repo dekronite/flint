@@ -75,7 +75,8 @@ enum editorHighlight {
 	HL_KEYWORD2,
 	HL_STRING,
 	HL_NUMBER,
-	HL_MATCH
+	HL_MATCH,
+	HL_KEY                      /* a quoted key, not code */
 };
 
 enum helpContext {

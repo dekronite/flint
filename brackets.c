@@ -10,7 +10,8 @@ static int nmarks;
 
 int bracketIsCode(erow *row, int r) {
 	unsigned char h = row->hl[r];
-	return h != HL_COMMENT && h != HL_MLCOMMENT && h != HL_STRING;
+	return h != HL_COMMENT && h != HL_MLCOMMENT && h != HL_STRING &&
+		   h != HL_KEY;
 }
 
 int bracketScan(int y, int r, int dir, char self, char other, int *my, int *mr) {

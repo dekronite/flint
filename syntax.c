@@ -148,7 +148,7 @@ static int highlight(erow *row, int open) {
 					int k = i - 1;
 					while (k > 0 && p[k - 1] != (char)c) k--;
 					if (k > 0) k--;
-					memset(&hl[k], HL_KEYWORD2, i - k);
+					memset(&hl[k], HL_KEY, i - k);
 				}
 			}
 			prev_sep = 1;
@@ -301,7 +301,8 @@ int editorSyntaxToColor(int hl) {
 		case HL_COMMENT:
 		case HL_MLCOMMENT: return 243;
 		case HL_KEYWORD1: return 176;
-		case HL_KEYWORD2: return 110;
+		case HL_KEYWORD2:
+		case HL_KEY: return 110;
 		case HL_STRING: return 114;
 		case HL_NUMBER: return 215;
 		case HL_MATCH: return 220;
