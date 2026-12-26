@@ -106,15 +106,18 @@ void winLayout(int left) {
 	int cols = E.termcols - left;
 	if (cols < 1) cols = 1;
 
+	int top = tabsShown() && rows > WIN_MIN_ROWS;
+
 	zoomed = 0;
-	if (!assign(root, left, 0, cols, rows) && root != focus) {
+	if (!assign(root, left, top, cols, rows - top) && root != focus) {
 		/* too small to show them all */
 		zoomed = 1;
 		focus->x = left;
-		focus->y = 0;
+		focus->y = top;
 		focus->w = cols;
-		focus->h = rows;
+		focus->h = rows - top;
 	}
+	/* the explorer runs the full height, beside the tabs */
 	E.fm.rows = (root == focus || zoomed) ? rows - 1 : rows;
 	winGeometry(focus);
 }
@@ -299,6 +302,9 @@ void winDraw(struct abuf *ab) {
 		if (pic || (shown[0] && strcmp(shown, "none"))) abAppendStr(ab, "\x1b[2J");
 		strcpy(shown, now);
 	}
+
+	if (tabsShown() && list[0]->y)
+		tabsDraw(ab, E.fm.visible ? E.fm.width + 1 : 0);
 
 	for (int i = 0; i < n; i++) {
 		struct win *w = list[i];

@@ -31,13 +31,13 @@ class Highlighting(EditorTest):
                 f.write(data)
         ed = Ed(["a.py", "b.c"], EXE, self.dir)
         self.addCleanup(ed.close)
-        self.assertEqual(self.coloured(ed, 0, COMMENT), "# py")
+        self.assertEqual(self.coloured(ed, 1, COMMENT), "# py")
         self.assertIn("python", ed.text())
         ed.send(NEXT)
-        self.assertEqual(self.coloured(ed, 0, COMMENT), "// c")
-        self.assertNotIn("no", self.coloured(ed, 1, COMMENT))
+        self.assertEqual(self.coloured(ed, 1, COMMENT), "// c")
+        self.assertNotIn("no", self.coloured(ed, 2, COMMENT))
         ed.send(NEXT)
-        self.assertEqual(self.coloured(ed, 0, COMMENT), "# py")
+        self.assertEqual(self.coloured(ed, 1, COMMENT), "# py")
 
     def test_brackets_in_keys_are_not_matched(self):
         ed = self.open('{"a)": 1}\n', name="t.json")

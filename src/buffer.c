@@ -75,6 +75,14 @@ int bufCurrent(void) {
 	return curbuf;
 }
 
+const char *bufName(int i) {
+	return i == curbuf ? E.filename : bufs[i].filename;
+}
+
+int bufDirty(int i) {
+	return i == curbuf ? E.dirty : bufs[i].dirty;
+}
+
 /* Makes buffer i the live one without touching the screen. */
 void bufUse(int i) {
 	if (i == curbuf || i < 0 || i >= nbufs) return;
@@ -221,7 +229,7 @@ int bufOpen(const char *path) {
 int bufDirtyCount(void) {
 	int n = 0;
 	for (int i = 0; i < nbufs; i++)
-		if (i == curbuf ? E.dirty : bufs[i].dirty) n++;
+		if (bufDirty(i)) n++;
 	return n;
 }
 

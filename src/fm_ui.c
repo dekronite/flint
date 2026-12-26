@@ -249,5 +249,6 @@ void fmHandleMouse(void) {
 	}
 
 	E.fm.focused = 0;
-	winClick(x, y);
+	if (tabsShown() && y == 0) tabsClick(x);
+	else winClick(x, y);
 }

@@ -324,6 +324,11 @@ void winClick(int x, int y);
 void winDrag(int x, int y);
 void winWheel(int x, int y, int dir);
 
+/* tabs.c */
+int tabsShown(void);
+void tabsDraw(struct abuf *ab, int left);
+void tabsClick(int x);
+
 /* wrap.c */
 int wrapLine(int filerow, int sub, int *start, int *end);
 void wrapScroll(void);
@@ -336,6 +341,8 @@ void editorCursorPos(int *y, int *x);
 void bufInit(void);
 int bufCount(void);
 int bufCurrent(void);
+const char *bufName(int i);
+int bufDirty(int i);
 void bufUse(int i);
 void bufSwitch(int i);
 int bufOpen(const char *path);

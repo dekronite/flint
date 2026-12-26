@@ -188,6 +188,9 @@ Opening a file puts it in its own buffer, or switches to it if it is already
 open. The explorer closes automatically on terminals narrower than 35
 columns.
 
+With two or more files open, a tab bar appears above the text. The current file
+is highlighted, unsaved ones are marked, and clicking a tab switches to it.
+
 ## Mouse
 
 In terminals that report SGR mouse events, clicking in the text moves the
