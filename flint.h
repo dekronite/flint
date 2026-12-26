@@ -116,16 +116,40 @@ enum imageFormat {
 
 #define HL_HIGHLIGHT_NUMBERS (1<<0)
 #define HL_HIGHLIGHT_STRINGS (1<<1)
+#define HL_NOCASE        (1<<2)   /* keywords and comments ignore case */
+#define HL_NOESCAPE      (1<<3)   /* backslash is an ordinary character */
+#define HL_CHARQUOTE     (1<<4)   /* ' only quotes a single character */
+#define HL_TRANSPOSE     (1<<5)   /* ' after a value is an operator */
+#define HL_DOLLAR        (1<<6)   /* $variables */
+#define HL_BOL_COMMENT   (1<<7)   /* comments start a line */
+#define HL_SPACE_COMMENT (1<<8)   /* comments follow a space */
+#define HL_MARKUP        (1<<9)   /* <tags>, strings only inside them */
+#define HL_HEADINGS      (1<<10)  /* # headings and > quotes */
+#define HL_COMMANDS      (1<<11)  /* \commands */
+#define HL_KEYS          (1<<12)  /* key: value */
+#define HL_SECTIONS      (1<<13)  /* [section] */
+#define HL_DIFF          (1<<14)  /* coloured by first character */
+#define HL_RAWSPAN       (1<<15)  /* no escapes in multi-line strings */
 
+/* The lists are separated by spaces. */
 struct editorSyntax {
 	char *filetype;
-	char **filematch;
-	char **keywords;
-	char *singleline_comment_start;
-	char *multiline_comment_start;
-	char *multiline_comment_end;
+	const char *filematch;
+	const char *keywords;
+	const char *types;
+	const char *singleline_comment_start;
+	const char *multiline_comment_start;
+	const char *multiline_comment_end;
 	int flags;
+	const char *line2;          /* a second line comment */
+	const char *span2s, *span2e;
+	const char *span3s, *span3e;
+	const char *quotes;         /* default " and ' */
+	const char *word;           /* extra characters allowed in words */
 };
+
+extern struct editorSyntax HLDB[];
+extern const unsigned int HLDB_ENTRIES;
 
 typedef struct erow {
 	int idx;

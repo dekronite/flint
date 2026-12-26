@@ -24,7 +24,7 @@
 - Line numbers (absolute or relative) and soft word wrap
 - File explorer sidebar with icons, folding, resizing and hidden-file toggle
 - Mouse support: click, scroll, and drag the sidebar border to resize it
-- Syntax highlighting for C, C++, and header files
+- Syntax highlighting for more than 100 languages and file formats
 - Image preview in Kitty, iTerm2 and Sixel terminals, with a plain fallback
 - Muted 256-colour theme with pill-style status bar
 - Incremental search with match highlighting
@@ -208,8 +208,31 @@ Inside tmux or screen images are not shown. Set `FLINT_IMAGE_PROTOCOL` to
 
 ## Syntax highlighting
 
-Flint recognizes `.c`, `.h`, and `.cpp` files. It highlights comments, strings,
-numbers, and C/C++ keywords and types.
+Flint picks the language from the file name or extension and highlights
+comments, strings, numbers, keywords and types.
+
+| Group | Languages |
+| --- | --- |
+| Systems | C, C++, Objective-C, D, Rust, Go, Zig, V, Nim, Fortran, COBOL, Pascal, Ada, Assembly, LLVM IR, WebAssembly |
+| JVM, .NET and mobile | Java, Kotlin, Scala, Groovy, C#, F#, Visual Basic, Swift, Dart, Apex |
+| Web | JavaScript, TypeScript, CoffeeScript, ActionScript, Haxe, HTML, XML, CSS, SCSS, Less, Stylus, Vue, Svelte, Astro, PHP, Hack |
+| Templates | Pug, Haml, ERB, Handlebars, Jinja |
+| Scripting | Python, Cython, Starlark, Ruby, Crystal, Perl, Raku, Lua, Tcl, AWK, GDScript, QML, AutoHotkey, AppleScript |
+| Shells | Shell, Fish, Nushell, PowerShell, Batch |
+| Functional | Haskell, PureScript, Elm, OCaml, Standard ML, Reason, ReScript, Erlang, Elixir, Gleam, Clojure, Common Lisp, Scheme, Racket, Emacs Lisp, Idris, Lean |
+| Data and science | R, Julia, MATLAB, SAS, Stata, SQL, Cypher, GraphQL, Protobuf, Thrift |
+| GPU, hardware and contracts | GLSL, HLSL, CUDA, Verilog, VHDL, Solidity |
+| Other languages | Smalltalk, Prolog, Forth, Vimscript |
+| Documents | Markdown, reStructuredText, AsciiDoc, Org, LaTeX, BibTeX, Typst |
+| Config and build | JSON, JSONC, YAML, TOML, INI, dotenv, Makefile, CMake, Meson, Ninja, Dockerfile, Terraform, Nix, Puppet, nginx, Apache, ignore files, diffs |
+
+Where an extension is shared, `.m` opens as MATLAB, `.mm` as Objective-C, `.pl`
+as Perl (use `.pro` for Prolog) and `.v` as Verilog. Scripts without an
+extension are not detected from their `#!` line.
+
+The highlighter is deliberately simple, so it does not parse nested languages
+such as JavaScript inside HTML. To add a language or a keyword, edit the table
+in `languages.c`.
 
 ## Current limitations
 
