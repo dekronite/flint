@@ -151,6 +151,16 @@ int fmSetRoot(const char *path) {
 	int n;
 	if (fmReadDir(resolved, 0, &list, &n) == -1) return -1;
 
+	/* the folder shown is the working directory */
+	char cwd[PATH_MAX];
+	if (!getcwd(cwd, sizeof cwd)) cwd[0] = '\0';
+	if (chdir(resolved) == -1) {
+		editorSetStatusMessage("Can't open %.50s: %s", path, strerror(errno));
+		fmFreeList(list, n);
+		return -1;
+	}
+	if (strcmp(cwd, resolved)) bufRebase(cwd, resolved);
+
 	fmFreeAll();
 	free(E.fm.root);
 	E.fm.root = strdup(resolved);
@@ -236,14 +246,6 @@ void fmGoParent(void) {
 	free(old);
 }
 
-static const char *fmDisplayPath(const char *path, char *cwd, size_t n) {
-	if (getcwd(cwd, n)) {
-		size_t l = strlen(cwd);
-		if (!strncmp(path, cwd, l) && path[l] == '/') return path + l + 1;
-	}
-	return path;
-}
-
 static void fmOpenFile(int idx) {
 	struct fmEntry *e = &E.fm.entries[idx];
 
@@ -262,9 +264,7 @@ static void fmOpenFile(int idx) {
 		return;
 	}
 
-	char cwd[PATH_MAX];
-	char *target = (char *)fmDisplayPath(e->path, cwd, sizeof(cwd));
-	if (bufOpen(target) == -1) {
+	if (bufOpen(pathWithin(e->path, E.fm.root)) == -1) {
 		editorSetStatusMessage("Can't open: %s", strerror(errno));
 		return;
 	}

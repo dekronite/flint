@@ -133,6 +133,38 @@ static void discard(int next) {
 	termWrite("\x1b[2J", 4);
 }
 
+/* path relative to dir when it is inside it, otherwise path itself. */
+const char *pathWithin(const char *path, const char *dir) {
+	size_t n = strlen(dir);
+	if (!strncmp(path, dir, n) && path[n] == '/') return path + n + 1;
+	return path;
+}
+
+/* Renames every buffer after the working directory moves from one folder to
+ * another, so each still refers to the same file. */
+void bufRebase(const char *from, const char *to) {
+	stash(&bufs[curbuf]);
+	for (int i = 0; i < nbufs; i++) {
+		struct buffer *b = &bufs[i];
+		if (!b->filename) continue;
+
+		char joined[PATH_MAX * 2];
+		const char *full = b->abspath;
+		if (!full) {
+			full = b->filename;
+			if (full[0] != '/' && from[0]) {
+				snprintf(joined, sizeof joined, "%s/%s", from, full);
+				full = joined;
+			}
+		}
+		char *name = strdup(pathWithin(full, to));
+		if (!name) die("strdup");
+		free(b->filename);
+		b->filename = name;
+	}
+	load(&bufs[curbuf]);
+}
+
 static int findOpen(const char *path) {
 	char abs[PATH_MAX];
 	int exists = realpath(path, abs) != NULL;
@@ -150,10 +182,13 @@ static int findOpen(const char *path) {
  * A missing file becomes a new one. */
 int bufOpen(const char *path) {
 	struct stat st;
-	if (stat(path, &st) == 0 && S_ISDIR(st.st_mode)) {
+	int found = stat(path, &st) == 0;
+	if (found && S_ISDIR(st.st_mode)) {
 		errno = EISDIR;
 		return -1;
 	}
+	/* a trailing slash means a folder, so it never names a new file */
+	if (!found && *path && path[strlen(path) - 1] == '/') return -1;
 
 	int i = findOpen(path);
 	if (i >= 0) {
@@ -210,11 +245,23 @@ void bufClose(void) {
 	discard(curbuf);
 }
 
+static void openFolder(const char *path) {
+	if (fmSetRoot(path) == -1) return;
+	E.fm.visible = 1;
+	E.fm.focused = 1;
+	editorSetStatusMessage("Opened folder %.60s", path);
+	editorUpdateLayout();
+}
+
 void bufOpenPrompt(void) {
 	char *path = editorPrompt("Open: %s", HELP_PROMPT, NULL);
 	if (!path) return;
-	if (bufOpen(path) == -1)
-		editorSetStatusMessage("Can't open: %s", strerror(errno));
+
+	struct stat st;
+	if (stat(path, &st) == 0 && S_ISDIR(st.st_mode))
+		openFolder(path);
+	else if (bufOpen(path) == -1)
+		editorSetStatusMessage("Can't open %.50s: %s", path, strerror(errno));
 	free(path);
 }
 

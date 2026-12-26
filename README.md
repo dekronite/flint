@@ -66,8 +66,18 @@ Open one or more files:
 ```
 
 If the file does not exist, Flint opens an empty buffer with that name and
-creates the file when you save. Giving a directory opens the explorer there.
-With no argument the explorer opens in the current directory.
+creates the file when you save. With no argument the explorer opens in the
+current directory.
+
+Open a folder:
+
+```sh
+./flint path/to/folder
+```
+
+The folder becomes the working directory, so new files and `Ctrl-O` are
+relative to it, and the explorer shows its name. `Ctrl-O` on a folder opens it
+the same way. A name ending in `/` that is not there is reported, not created.
 
 ## Controls
 
@@ -84,7 +94,7 @@ With no argument the explorer opens in the current directory.
 | Shift + arrows, Home, End, Page Up/Down | Select text |
 | Tab / Shift-Tab | Indent or unindent the selected lines |
 | `Ctrl-E` | Show, focus, or hide the file explorer |
-| `Ctrl-O` | Open a file in a new buffer |
+| `Ctrl-O` | Open a file in a new buffer, or open a folder |
 | `Ctrl-N` / `Ctrl-P` | Next or previous buffer |
 | `Ctrl-K` | Close the buffer (asks if it has unsaved changes) |
 | `Ctrl-W` | Window commands |
@@ -153,7 +163,8 @@ match:
 
 ## Explorer
 
-`Ctrl-E` opens the sidebar in the directory Flint was started from. While it
+`Ctrl-E` opens the sidebar on the open folder, which is also the working
+directory: going to the parent or setting a new root moves both. While it
 has focus, it takes every key except `Ctrl-S`, `Ctrl-Q` and the buffer, window
 and view commands.
 

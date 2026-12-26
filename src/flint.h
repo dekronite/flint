@@ -334,6 +334,8 @@ int bufCurrent(void);
 void bufUse(int i);
 void bufSwitch(int i);
 int bufOpen(const char *path);
+const char *pathWithin(const char *path, const char *dir);
+void bufRebase(const char *from, const char *to);
 void bufOpenPrompt(void);
 void bufClose(void);
 void bufCycle(int dir);

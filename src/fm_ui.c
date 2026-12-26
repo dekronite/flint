@@ -43,17 +43,11 @@ void fmDrawRow(struct abuf *ab, int y) {
 		fmDrawTitle(ab, w);
 	} else if (y == 1) {
 		const char *root = E.fm.root ? E.fm.root : "";
-		int rlen = strlen(root);
-		abAppendStr(ab, "\x1b[38;5;243m");
+		const char *slash = strrchr(root, '/');
+		const char *name = slash && slash[1] ? slash + 1 : root;
+		abAppendStr(ab, "\x1b[1;38;5;243m");
 		used += abAppendText(ab, " ", 1);
-		if (rlen > w - 1) {
-			used += abAppendText(ab, "..", 2);
-			const char *tail = root + rlen - (w - 3);
-			while (((unsigned char)*tail & 0xC0) == 0x80) tail++;
-			used += abAppendText(ab, tail, w - used);
-		} else {
-			used += abAppendText(ab, root, w - used);
-		}
+		used += abAppendText(ab, name, w - used);
 		fmPad(ab, used, w);
 		abAppendStr(ab, "\x1b[m");
 	} else {

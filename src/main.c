@@ -35,20 +35,55 @@ static long long nowMs(void) {
 	return ts.tv_sec * 1000LL + ts.tv_nsec / 1000000;
 }
 
-int main(int argc, char *argv[]) {
-	enableRawMode();
-	initEditor();
+static int isFolder(const char *path) {
+	struct stat st;
+	return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
+}
+
+/* Opens the folder first, then the files, which are still named relative to
+ * where flint was started. Returns how many files there were. */
+static int openArgs(int argc, char *argv[]) {
+	const char *folder = NULL;
+	for (int i = 1; i < argc; i++)
+		if (isFolder(argv[i])) folder = argv[i];
+
+	char launch[PATH_MAX] = "";
+	if (folder) {
+		if (!getcwd(launch, sizeof launch)) launch[0] = '\0';
+		fmSetRoot(folder);
+		E.fm.visible = 1;
+	}
+
 	int files = 0;
 	for (int i = 1; i < argc; i++) {
+		char full[PATH_MAX * 2];
+		if (launch[0] && argv[i][0] != '/')
+			snprintf(full, sizeof full, "%s/%s", launch, argv[i]);
+		else
+			snprintf(full, sizeof full, "%s", argv[i]);
+		if (isFolder(full)) continue;
+
+		const char *name = folder && E.fm.root ? pathWithin(full, E.fm.root) : full;
+		if (bufOpen(name) == -1) die(argv[i]);
+		files++;
+	}
+	return files;
+}
+
+int main(int argc, char *argv[]) {
+	/* report a missing folder before taking over the terminal */
+	for (int i = 1; i < argc; i++) {
 		struct stat st;
-		if (stat(argv[i], &st) == 0 && S_ISDIR(st.st_mode)) {
-			fmSetRoot(argv[i]);
-			E.fm.visible = 1;
-		} else {
-			if (bufOpen(argv[i]) == -1) die(argv[i]);
-			files++;
+		size_t n = strlen(argv[i]);
+		if (n && argv[i][n - 1] == '/' && stat(argv[i], &st) == -1) {
+			fprintf(stderr, "flint: %s: %s\n", argv[i], strerror(errno));
+			return 1;
 		}
 	}
+
+	enableRawMode();
+	initEditor();
+	int files = openArgs(argc, argv);
 	bufSwitch(0);
 	if (files == 0) {
 		E.fm.visible = 1;

@@ -53,7 +53,7 @@ int editorOpen(char *filename) {
 	E.filename = strdup(filename);
 	editorUpdateAbsPath();
 
-	if (imageOpen(fp, filename)) {
+	if (imageOpen(fp, E.abspath ? E.abspath : filename)) {
 		E.syntax = NULL;
 		fclose(fp);
 		undoReset();
