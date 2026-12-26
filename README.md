@@ -26,7 +26,8 @@
 - Mouse support: click, scroll, and drag the sidebar border to resize it
 - Syntax highlighting for more than 100 languages and file formats
 - Image preview in Kitty, iTerm2 and Sixel terminals, with a plain fallback
-- Muted 256-colour theme with pill-style status bar
+- Muted 256-colour theme with pill-style status bar, and a 16-colour one for
+  the Linux console
 - Incremental search with match highlighting
 - UTF-8 text with correct cursor movement, wide characters and combining marks
 - Tab rendering with an 8-column tab stop
@@ -91,6 +92,7 @@ the same way. A name ending in `/` that is not there is reported, not created.
 | `Ctrl-C` / `Ctrl-X` | Copy or cut the selection, or the whole line |
 | `Ctrl-V` | Paste |
 | `Ctrl-A` | Select everything |
+| `Ctrl-Space` | Start a selection that the arrows extend |
 | Shift + arrows, Home, End, Page Up/Down | Select text |
 | Tab / Shift-Tab | Indent or unindent the selected lines |
 | `Ctrl-E` | Show, focus, or hide the file explorer |
@@ -135,7 +137,9 @@ around the end of the file.
 ### Selection and clipboard
 
 Typing, Enter, Backspace, Delete or a paste replaces the selected text, and Esc
-or a plain cursor movement drops the selection. The clipboard belongs to Flint
+or a plain cursor movement drops the selection. Where Shift with the arrows is
+not sent, as on the Linux console, press `Ctrl-Space` and move instead; Esc
+drops it. The clipboard belongs to Flint
 and is not shared with the system. To paste from outside, use your terminal's
 own paste, which arrives as a single undo step and is not re-indented.
 
@@ -196,12 +200,16 @@ while dragging to use the terminal's own selection instead.
 ## Appearance
 
 Flint draws angled pills and file icons with [Nerd Font](https://www.nerdfonts.com/)
-glyphs, so use a terminal font that includes them. Without one, or on the Linux
-console, set `FLINT_PLAIN=1` to fall back to plain characters:
+glyphs, so use a terminal font that includes them. Without one, set
+`FLINT_PLAIN=1` to fall back to plain characters:
 
 ```sh
 FLINT_PLAIN=1 ./flint
 ```
+
+On the Linux console (`TERM=linux`) Flint switches by itself to a 16-colour
+theme and ASCII markers, shows `^Space` in the shortcut bar, and clears the
+screen when it exits.
 
 ## Images
 

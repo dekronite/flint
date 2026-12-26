@@ -254,7 +254,8 @@ void editorDrawStatusBar(struct abuf *ab) {
 						name, namemax);
 	if (E.dirty) {
 		abAppend(ab, " ", 1);
-		used += 1 + drawPill(ab, 215, 235, "\xe2\x97\x8f", 1);
+		used += 1 + drawPill(ab, 215, 235,
+							 E.console ? "*" : "\xe2\x97\x8f", 1);
 	}
 	while (used++ < width - rightw) abAppend(ab, " ", 1);
 	if (wide) {
@@ -289,6 +290,7 @@ static const struct helpItem helpEditor[] = {
 	{"^E", "Explorer"},      {"^O", "Open"},
 	{"^K", "Close"},         {"^N/^P", "Buffer"},
 	{"^W", "Windows"},       {"^T", "View"},
+	{"^Space", "Select"},     /* console only, so it stays last */
 };
 
 static const struct helpItem helpExplorer[] = {
@@ -413,7 +415,7 @@ static void editorDrawHelpBar(struct abuf *ab) {
 			break;
 		default:
 			items = helpEditor;
-			n = HELP_COUNT(helpEditor);
+			n = HELP_COUNT(helpEditor) - !E.console;
 			break;
 	}
 
@@ -497,6 +499,7 @@ void editorRefreshScreen(void) {
 		abAppend(&ab, "\x1b[?25h", 6);
 	}
 
+	themeApply(&ab);
 	termWrite(ab.b, ab.len);
 	abFree(&ab);
 }

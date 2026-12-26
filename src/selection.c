@@ -1,6 +1,6 @@
 #include "flint.h"
 
-static int on, dragging;
+static int on, dragging, marking;
 static int ax, ay;
 
 static void anchorAtCursor(void) {
@@ -12,6 +12,7 @@ static void anchorAtCursor(void) {
 void selectionClear(void) {
 	on = 0;
 	dragging = 0;
+	marking = 0;
 }
 
 static int selectionRange(int *sy, int *sx, int *ey, int *ex) {
@@ -138,8 +139,17 @@ int selectionKey(int c) {
 		default: shifted = 0; break;
 	}
 
-	if (c == MOUSE_EVENT || (E.fm.visible && E.fm.focused) || E.image.active)
-		return key;
+	if (c == MOUSE_EVENT) return key;
+	if ((E.fm.visible && E.fm.focused) || E.image.active)
+		return c == MARK_KEY ? IGNORED_KEY : key;
+
+	/* Ctrl-Space: for terminals that send no Shift with the arrows */
+	if (c == MARK_KEY) {
+		anchorAtCursor();
+		marking = 1;
+		editorSetStatusMessage("Selecting: move to extend, Esc to stop");
+		return IGNORED_KEY;
+	}
 
 	if (shifted) {
 		if (!on) anchorAtCursor();
@@ -155,6 +165,10 @@ int selectionKey(int c) {
 		case END_KEY:
 		case PAGE_UP:
 		case PAGE_DOWN:
+			if (!marking) selectionClear();
+			break;
+		case IGNORED_KEY:
+			break;
 		case '\x1b':
 		case CTRL_KEY('z'):
 		case CTRL_KEY('y'):
@@ -164,6 +178,7 @@ int selectionKey(int c) {
 			selectionClear();
 			break;
 		default:
+			marking = 0;
 			if (!selectionActive()) selectionClear();
 			break;
 	}

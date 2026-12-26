@@ -65,7 +65,8 @@ enum editorKey {
 	SHIFT_PAGE_UP,
 	SHIFT_PAGE_DOWN,
 	SHIFT_TAB,
-	PASTE_START
+	PASTE_START,
+	MARK_KEY
 };
 
 enum editorHighlight {
@@ -247,6 +248,7 @@ struct editorConfig {
 	int helprows;
 	int help_ctx;
 	int nerd;
+	int console;                /* TERM=linux */
 	int numrows;
 	erow *row;
 	int dirty;
@@ -283,6 +285,9 @@ struct abuf {
 
 extern struct editorConfig E;
 extern volatile sig_atomic_t winch_flag;
+
+/* theme.c */
+void themeApply(struct abuf *ab);
 
 /* terminal.c */
 void termWrite(const char *buf, int len);

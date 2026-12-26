@@ -6,7 +6,8 @@ volatile sig_atomic_t winch_flag = 0;
 static void initEditor(void) {
 	E.wantrx = -1;
 	const char *term = getenv("TERM");
-	E.nerd = !getenv("FLINT_PLAIN") && !(term && !strcmp(term, "linux"));
+	E.console = term && !strcmp(term, "linux");
+	E.nerd = !getenv("FLINT_PLAIN") && !E.console;
 	E.fm.width = FM_DEFAULT_WIDTH;
 
 	if (getWindowSize(&E.termrows, &E.termcols) == -1) die("getWindowSize");

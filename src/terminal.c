@@ -23,24 +23,36 @@ void termWrite(const char *buf, int len) {
 
 #define TERM_ENTER "\x1b[?1049h\x1b[?1002h\x1b[?1006h\x1b[?2004h"
 #define TERM_LEAVE "\x1b[?2004l\x1b[?1006l\x1b[?1002l\x1b[?25h\x1b[?1049l"
+#define CLEAR_SCREEN "\x1b[m\x1b[H\x1b[2J"
+
+static int entered;
+
+/* Runs once, so a message printed after it is not cleared away again. */
+static void leaveScreen(void) {
+	if (!entered) return;
+	entered = 0;
+	termWrite(TERM_LEAVE, sizeof TERM_LEAVE - 1);
+	/* the console has no alternate screen to switch back from */
+	if (E.console) termWrite(CLEAR_SCREEN, sizeof CLEAR_SCREEN - 1);
+}
 
 void die(const char *s) {
 	int e = errno;
-	termWrite(TERM_LEAVE, sizeof TERM_LEAVE - 1);
+	leaveScreen();
 	errno = e;
 	perror(s);
 	exit(1);
 }
 
 static void handleFatalSignal(int sig) {
-	termWrite(TERM_LEAVE, sizeof TERM_LEAVE - 1);
+	leaveScreen();
 	tcsetattr(STDIN_FILENO, TCSAFLUSH, &E.orig_termios);
 	signal(sig, SIG_DFL);
 	raise(sig);
 }
 
 static void disableRawMode(void) {
-	termWrite(TERM_LEAVE, sizeof TERM_LEAVE - 1);
+	leaveScreen();
 	if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &E.orig_termios) == -1)
 		die("tcsetattr");
 }
@@ -74,6 +86,7 @@ void enableRawMode(void) {
 	sigaction(SIGQUIT, &sa, NULL);
 
 	termWrite(TERM_ENTER, sizeof TERM_ENTER - 1);
+	entered = 1;
 }
 
 static char waitByte(void) {
@@ -108,6 +121,7 @@ static char waitByte(void) {
 int editorReadKey(void) {
 	char c = waitByte();
 
+	if (c == '\0') return MARK_KEY;     /* Ctrl-Space */
 	if (c != '\x1b') return (unsigned char)c;
 
 	char first;

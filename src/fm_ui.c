@@ -7,6 +7,7 @@ static void fmPad(struct abuf *ab, int used, int width) {
 static const char *fmIcon(const struct fmEntry *e) {
 	if (!E.nerd) {
 		if (!e->is_dir) return "  ";
+		if (E.console) return e->expanded ? "- " : "+ ";
 		return e->expanded ? "\xe2\x96\xbe " : "\xe2\x96\xb8 ";
 	}
 	if (e->is_dir) return e->expanded ? "\xef\x81\xbc " : "\xef\x81\xbb ";
@@ -58,7 +59,10 @@ void fmDrawRow(struct abuf *ab, int y) {
 			int cur = (!e->is_dir && E.abspath && !strcmp(e->path, E.abspath));
 
 			if (sel) abAppendStr(ab, E.fm.focused ? "\x1b[48;5;238m" : "\x1b[48;5;236m");
-			if (sel && E.fm.focused) abAppendStr(ab, "\x1b[38;5;110m\xe2\x96\x8e");
+			if (sel && E.fm.focused) {
+				abAppendStr(ab, "\x1b[38;5;110m");
+				abAppendStr(ab, E.console ? ">" : "\xe2\x96\x8e");
+			}
 			else abAppendStr(ab, " ");
 			used = 1;
 

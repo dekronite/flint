@@ -6,14 +6,20 @@ EXE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 
 
 class Ed:
-    def __init__(self, args, exe, cwd, rows=30, cols=100):
+    def __init__(self, args, exe, cwd, rows=30, cols=100, env=None):
+        settings = dict(TERM="xterm", FLINT_PLAIN="1")
+        settings.update(env or {})  # a value of None removes the variable
         self.screen = pyte.Screen(cols, rows)
         self.stream = pyte.ByteStream(self.screen)
         self.pid, self.fd = pty.fork()
         if self.pid == 0:
             fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
             os.chdir(cwd)
-            os.environ.update(TERM="xterm", FLINT_PLAIN="1")
+            for key, value in settings.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
             os.execv(exe, [exe] + args)
         self.pump(0.3)
 
