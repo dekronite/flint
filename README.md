@@ -45,7 +45,7 @@ This builds `./flint` with `-Wall -Wextra -pedantic -O2`. Run `make clean` to
 remove the binary. Without `make`:
 
 ```sh
-cc *.c -o flint
+cc src/*.c -o flint
 ```
 
 `make test` builds the editor and drives it in a pseudo-terminal. It needs
@@ -235,7 +235,7 @@ extension are not detected from their `#!` line.
 
 The highlighter is deliberately simple, so it does not parse nested languages
 such as JavaScript inside HTML. To add a language or a keyword, edit the table
-in `languages.c`.
+in `src/languages.c`.
 
 ## Current limitations
 

@@ -2,11 +2,11 @@ CC      ?= cc
 CFLAGS  ?= -Wall -Wextra -pedantic -O2
 TARGET  := flint
 
-SRCS    := $(wildcard *.c)
+SRCS    := $(wildcard src/*.c)
 
 all: $(TARGET)
 
-$(TARGET): $(SRCS) flint.h
+$(TARGET): $(SRCS) src/flint.h
 	$(CC) $(CFLAGS) $(SRCS) -o $(TARGET)
 
 test: $(TARGET)
