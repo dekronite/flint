@@ -1,5 +1,7 @@
 #include "flint.h"
 
+static void editorHandleResize(void);
+
 static int winch_pipe[2] = {-1, -1};
 
 void termWrite(const char *buf, int len) {
@@ -37,7 +39,7 @@ static void handleFatalSignal(int sig) {
 	raise(sig);
 }
 
-void disableRawMode(void) {
+static void disableRawMode(void) {
 	termWrite(TERM_LEAVE, sizeof TERM_LEAVE - 1);
 	if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &E.orig_termios) == -1)
 		die("tcsetattr");
@@ -190,7 +192,7 @@ int editorReadKey(void) {
 	return key;
 }
 
-int getCursorPosition(int *rows, int *cols) {
+static int getCursorPosition(int *rows, int *cols) {
 	char buf[32];
 	unsigned int i = 0;
 
@@ -250,7 +252,7 @@ void editorUpdateLayout(void) {
 	winLayout(E.fm.visible ? E.fm.width + 1 : 0);
 }
 
-void editorHandleResize(void) {
+static void editorHandleResize(void) {
 	struct winsize ws;
 	if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1 || ws.ws_col == 0 || ws.ws_row == 0) return;
 	E.termrows = ws.ws_row;

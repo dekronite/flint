@@ -18,7 +18,7 @@
 - Nano-style shortcut bar at the bottom that always shows the available keys
 - Undo and redo, with typing grouped into sensible steps
 - Selection with the keyboard or mouse, and copy, cut and paste
-- Auto indentation for C and bracket matching
+- Auto indentation that follows the language, and bracket matching
 - Search and replace, with a prompt for every match or replace-all
 - Several files open at once, in split windows if you like
 - Line numbers (absolute or relative) and soft word wrap
@@ -131,10 +131,12 @@ own paste, which arrives as a single undo step and is not re-indented.
 
 ### Indentation and brackets
 
-Enter keeps the current line's indent. In C files it also indents after `{`,
-`(` or `[`, and typing `}` lines it up with its opening brace. Flint uses tabs
-or spaces to match the file. The bracket at or before the cursor is highlighted
-together with its partner.
+Enter keeps the current line's indent. In brace languages it also indents after
+`{`, `(` or `[`, and typing `}` lines it up with its opening brace. In Python,
+Cython, Starlark, GDScript, Nim and YAML it indents after a `:` as well. Flint
+uses tabs or spaces to match the file. A file with no indentation yet gets a
+tab, except Python, Cython, Starlark and Nim (four spaces) and YAML (two). The
+bracket at or before the cursor is highlighted together with its partner.
 
 ### Replace
 
@@ -168,13 +170,14 @@ and view commands.
 | Esc | Give focus back to the text |
 
 Opening a file puts it in its own buffer, or switches to it if it is already
-open. The explorer closes automatically
-on terminals narrower than 35 columns.
+open. The explorer closes automatically on terminals narrower than 35
+columns.
 
 ## Mouse
 
 In terminals that report SGR mouse events, clicking in the text moves the
-cursor, dragging selects, clicking a file opens it, and clicking a folder expands or collapses it.
+cursor, dragging selects, clicking a file opens it, and clicking a folder
+expands or collapses it.
 The `-`, `+` and `x` buttons in the sidebar header resize and close it, and the
 divider can be dragged. The wheel scrolls whichever side it is over. Hold Shift
 while dragging to use the terminal's own selection instead.
@@ -237,6 +240,10 @@ in `languages.c`.
 ## Current limitations
 
 - The clipboard is internal to Flint
+- Indentation does not follow block keywords such as `then` or `do`
+- Bracket matching looks at most 10,000 lines away
+- A file with mixed line endings keeps each `\r` as part of its line
+- Undo history is limited to 10,000 steps and 32 MB per buffer
 - Invalid UTF-8 bytes are shown as `?` and written back unchanged
 - Terminals smaller than 16x4 only show a "Terminal too small" notice
 - No configuration file

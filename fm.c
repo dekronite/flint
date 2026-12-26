@@ -244,7 +244,7 @@ static const char *fmDisplayPath(const char *path, char *cwd, size_t n) {
 	return path;
 }
 
-void fmOpenFile(int idx) {
+static void fmOpenFile(int idx) {
 	struct fmEntry *e = &E.fm.entries[idx];
 
 	struct stat st;

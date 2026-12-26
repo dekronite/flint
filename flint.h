@@ -212,6 +212,8 @@ struct imageState {
 	int kitty_sent;
 };
 
+enum { UNDO_OTHER, UNDO_TYPE, UNDO_SPACE, UNDO_BACK };
+
 struct undoOp {
 	int type, y, pos;
 	char *old, *new;
@@ -281,57 +283,29 @@ struct abuf {
 extern struct editorConfig E;
 extern volatile sig_atomic_t winch_flag;
 
+/* terminal.c */
 void termWrite(const char *buf, int len);
 void die(const char *s);
-void disableRawMode(void);
 void enableRawMode(void);
 int editorReadKey(void);
-int getCursorPosition(int *rows, int *cols);
 int getWindowSize(int *rows, int *cols);
 void handleSigwinch(int sig);
 void editorUpdateLayout(void);
-void editorHandleResize(void);
 
-void editorUpdateSyntax(erow *row);
-int editorSyntaxToColor(int hl);
-void editorSelectSyntaxHighlight(void);
+/* input.c */
+char *editorPrompt(char *prompt, int help, void (*callback)(char *, int));
+void editorClampCursor(void);
+void editorProcessKeypress(void);
 
-int editorRowCxToRx(erow *row, int cx);
-int editorRowRxToCx(erow *row, int rx);
-int editorRowCxToRidx(erow *row, int cx);
-int editorRowRidxToRx(erow *row, int ridx);
-int editorRowPrevCx(erow *row, int cx);
-int utf8CharLen(const char *s, int avail);
-int utf8CharWidth(const char *s, int len);
-void editorUpdateRow(erow *row);
-void editorInsertRow(int at, char *s, size_t len);
-void editorFreeRow(erow *row);
-void editorDelRow(int at);
-void editorRowSplice(erow *row, int at, int dellen, const char *s, int slen);
-void editorRowInsertChar(erow *row, int at, int c);
-void editorRowAppendString(erow *row, char *s, size_t len);
-void editorRowDelChar(erow *row, int at);
+/* output.c */
+void editorScroll(void);
+void editorMoveTo(struct abuf *ab, int y, int x);
+void editorDrawRows(struct abuf *ab, int picture);
+void editorDrawStatusBar(struct abuf *ab);
+void editorRefreshScreen(void);
+void editorSetStatusMessage(const char *fmt, ...);
 
-void editorInsertChar(int c);
-void editorInsertNewline(void);
-void editorDelChar(void);
-
-void editorClearBuffer(void);
-void editorUpdateAbsPath(void);
-int editorOpen(char *filename);
-void editorSave(void);
-
-void bufInit(void);
-int bufCount(void);
-int bufCurrent(void);
-void bufUse(int i);
-void bufSwitch(int i);
-int bufOpen(const char *path);
-void bufOpenPrompt(void);
-void bufClose(void);
-void bufCycle(int dir);
-int bufDirtyCount(void);
-
+/* window.c */
 void winInit(void);
 void winLayout(int left);
 void winDraw(struct abuf *ab);
@@ -344,27 +318,59 @@ void winClick(int x, int y);
 void winDrag(int x, int y);
 void winWheel(int x, int y, int dir);
 
+/* wrap.c */
 int wrapLine(int filerow, int sub, int *start, int *end);
-int wrapFind(int filerow, int rx);
-int wrapBack(int *filerow, int *sub);
-int wrapForward(int *filerow, int *sub);
-int wrapCx(int filerow, int sub, int x);
 void wrapScroll(void);
 void wrapMove(int dir);
 void wrapClick(int x, int y);
 void wrapScrollBy(int lines);
 void editorCursorPos(int *y, int *x);
 
-void editorFind(void);
+/* buffer.c */
+void bufInit(void);
+int bufCount(void);
+int bufCurrent(void);
+void bufUse(int i);
+void bufSwitch(int i);
+int bufOpen(const char *path);
+void bufOpenPrompt(void);
+void bufClose(void);
+void bufCycle(int dir);
+int bufDirtyCount(void);
 
-void textInsert(const char *s, int len);
-void editorCopy(void);
-void editorCut(void);
-void editorPaste(void);
+/* fileio.c */
+void editorClearBuffer(void);
+void editorUpdateAbsPath(void);
+int editorOpen(char *filename);
+void editorSave(void);
 
+/* row.c */
+int editorRowCxToRx(erow *row, int cx);
+int editorRowRxToCx(erow *row, int rx);
+int editorRowCxToRidx(erow *row, int cx);
+int editorRowRidxToRx(erow *row, int ridx);
+int editorRowPrevCx(erow *row, int cx);
+int utf8CharLen(const char *s, int avail);
+int utf8CharWidth(const char *s, int len);
+void editorUpdateRow(erow *row);
+void editorInsertRow(int at, char *s, size_t len);
+void editorFreeRow(erow *row);
+void editorDelRow(int at);
+void editorRowSplice(erow *row, int at, int dellen, const char *s, int slen);
+
+/* edit.c */
+void editorInsertChar(int c);
+void editorInsertNewline(void);
+void editorDelChar(void);
+
+/* indent.c */
+const char *indentUnit(void);
+void editorNewlineIndent(void);
+void editorTypeChar(int c);
+
+/* selection.c */
 void selectionClear(void);
 int selectionActive(void);
-int selectionRange(int *sy, int *sx, int *ey, int *ex);
 void selectionAll(void);
 char *selectionText(int *len);
 void selectionDelete(void);
@@ -374,70 +380,16 @@ int selectionKey(int c);
 int selectionMouse(void);
 void selectionStartDrag(void);
 
-int bracketIsCode(erow *row, int r);
-int bracketScan(int y, int r, int dir, char self, char other, int *my, int *mr);
-void bracketsMark(void);
-void bracketsRestore(void);
+/* clipboard.c */
+void textInsert(const char *s, int len);
+void editorCopy(void);
+void editorCut(void);
+void editorPaste(void);
 
-const char *indentUnit(void);
-void editorNewlineIndent(void);
-void editorTypeChar(int c);
-
+/* paste.c */
 void editorBracketedPaste(int keep);
 
-void editorReplace(void);
-
-void abAppend(struct abuf *ab, const char *s, int len);
-void abAppendStr(struct abuf *ab, const char *s);
-void abFree(struct abuf *ab);
-int abAppendText(struct abuf *ab, const char *s, int maxcols);
-void abPad(struct abuf *ab, int used, int width);
-int utf8Cols(const char *s);
-
-int imageOpen(FILE *fp, const char *path);
-void imageClose(void);
-void imageInvalidate(void);
-void imageHide(void);
-int imagePrepare(void);
-void imageDrawRow(struct abuf *ab, int y);
-void imageDraw(struct abuf *ab);
-const char *imageLabel(char *buf, size_t n);
-
-void editorScroll(void);
-void editorMoveTo(struct abuf *ab, int y, int x);
-void editorDrawRows(struct abuf *ab, int picture);
-void editorDrawStatusBar(struct abuf *ab);
-void editorDrawMessageBar(struct abuf *ab);
-void editorDrawHelpBar(struct abuf *ab);
-void editorRefreshScreen(void);
-void editorSetStatusMessage(const char *fmt, ...);
-
-char *editorPrompt(char *prompt, int help, void (*callback)(char *, int));
-void editorMoveCursor(int key);
-void editorClampCursor(void);
-void editorProcessKeypress(void);
-
-void fmClampScroll(void);
-void fmEnsureVisible(void);
-void fmExpand(int idx);
-void fmCollapse(int idx);
-int fmSetRoot(const char *path);
-void fmReload(void);
-void fmGoParent(void);
-void fmOpenFile(int idx);
-void fmActivate(int idx);
-void fmResize(int delta);
-void fmToggle(void);
-
-void fmDrawRow(struct abuf *ab, int y);
-void fmProcessKey(int c);
-void fmHandleMouse(void);
-
-void initEditor(void);
-
-
-enum { UNDO_OTHER, UNDO_TYPE, UNDO_SPACE, UNDO_BACK };
-
+/* undo.c */
 void undoReset(void);
 void undoMarkSaved(void);
 void undoBegin(int kind);
@@ -450,5 +402,57 @@ void undoRecordInsRow(int y, const char *s, int len);
 void undoRecordDelRow(int y, const char *s, int len);
 void editorUndo(void);
 void editorRedo(void);
+
+/* find.c */
+void editorFind(void);
+
+/* replace.c */
+void editorReplace(void);
+
+/* brackets.c */
+int bracketIsCode(erow *row, int r);
+int bracketScan(int y, int r, int dir, char self, char other, int *my, int *mr);
+void bracketsMark(void);
+void bracketsRestore(void);
+
+/* syntax.c */
+void editorUpdateSyntax(erow *row);
+int editorSyntaxToColor(int hl);
+void editorSelectSyntaxHighlight(void);
+
+/* fm.c */
+void fmClampScroll(void);
+void fmEnsureVisible(void);
+void fmExpand(int idx);
+void fmCollapse(int idx);
+int fmSetRoot(const char *path);
+void fmReload(void);
+void fmGoParent(void);
+void fmActivate(int idx);
+void fmResize(int delta);
+void fmToggle(void);
+
+/* fm_ui.c */
+void fmDrawRow(struct abuf *ab, int y);
+void fmProcessKey(int c);
+void fmHandleMouse(void);
+
+/* image.c */
+int imageOpen(FILE *fp, const char *path);
+void imageClose(void);
+void imageInvalidate(void);
+void imageHide(void);
+int imagePrepare(void);
+void imageDrawRow(struct abuf *ab, int y);
+void imageDraw(struct abuf *ab);
+const char *imageLabel(char *buf, size_t n);
+
+/* abuf.c */
+void abAppend(struct abuf *ab, const char *s, int len);
+void abAppendStr(struct abuf *ab, const char *s);
+void abFree(struct abuf *ab);
+int abAppendText(struct abuf *ab, const char *s, int maxcols);
+void abPad(struct abuf *ab, int used, int width);
+int utf8Cols(const char *s);
 
 #endif

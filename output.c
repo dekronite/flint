@@ -267,7 +267,7 @@ void editorDrawStatusBar(struct abuf *ab) {
 	abAppendStr(ab, "\x1b[m");
 }
 
-void editorDrawMessageBar(struct abuf *ab) {
+static void editorDrawMessageBar(struct abuf *ab) {
 	abAppend(ab, "\x1b[K", 3);
 	int msglen = strlen(E.statusmsg);
 	if (msglen > E.termcols) msglen = E.termcols;
@@ -362,7 +362,7 @@ static void editorDrawHelpCell(struct abuf *ab, const struct helpItem *it,
 	abAppendStr(ab, "\x1b[m");
 }
 
-void editorDrawHelpBar(struct abuf *ab) {
+static void editorDrawHelpBar(struct abuf *ab) {
 	if (E.helprows <= 0) return;
 
 	int ctx = E.help_ctx;

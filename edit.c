@@ -5,7 +5,8 @@ void editorInsertChar(int c) {
 	if (E.cy == E.numrows) {
 		editorInsertRow(E.numrows, "", 0);
 	}
-	editorRowInsertChar(&E.row[E.cy], E.cx, c);
+	char ch = c;
+	editorRowSplice(&E.row[E.cy], E.cx, 0, &ch, 1);
 	E.cx++;
 	undoEnd();
 }
@@ -34,13 +35,13 @@ void editorDelChar(void) {
 		undoBegin(UNDO_BACK);
 		int start = editorRowPrevCx(row, E.cx);
 		while (E.cx > start) {
-			editorRowDelChar(row, E.cx - 1);
+			editorRowSplice(row, E.cx - 1, 1, "", 0);
 			E.cx--;
 		}
 	} else {
 		undoBegin(UNDO_OTHER);
 		E.cx = E.row[E.cy - 1].size;
-		editorRowAppendString(&E.row[E.cy - 1], row->chars, row->size);
+		editorRowSplice(&E.row[E.cy - 1], E.cx, 0, row->chars, row->size);
 		editorDelRow(E.cy);
 		E.cy--;
 	}

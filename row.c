@@ -203,17 +203,3 @@ void editorRowSplice(erow *row, int at, int dellen, const char *s, int slen) {
 	editorUpdateRow(row);
 	E.dirty++;
 }
-
-void editorRowInsertChar(erow *row, int at, int c) {
-	char ch = c;
-	editorRowSplice(row, at, 0, &ch, 1);
-}
-
-void editorRowAppendString(erow *row, char *s, size_t len) {
-	editorRowSplice(row, row->size, 0, s, len);
-}
-
-void editorRowDelChar(erow *row, int at) {
-	if (at < 0 || at >= row->size) return;
-	editorRowSplice(row, at, 1, "", 0);
-}

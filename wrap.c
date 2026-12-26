@@ -65,13 +65,13 @@ static int lineCount(int filerow) {
 }
 
 /* The screen line of a row that holds column rx. */
-int wrapFind(int filerow, int rx) {
+static int wrapFind(int filerow, int rx) {
 	int sub = 0, start, end;
 	while (wrapLine(filerow, sub, &start, &end) && rx >= end) sub++;
 	return sub;
 }
 
-int wrapBack(int *filerow, int *sub) {
+static int wrapBack(int *filerow, int *sub) {
 	if (*sub > 0) {
 		(*sub)--;
 	} else if (*filerow > 0) {
@@ -83,7 +83,7 @@ int wrapBack(int *filerow, int *sub) {
 	return 1;
 }
 
-int wrapForward(int *filerow, int *sub) {
+static int wrapForward(int *filerow, int *sub) {
 	int start, end;
 	if (wrapLine(*filerow, *sub, &start, &end)) {
 		(*sub)++;
@@ -97,7 +97,7 @@ int wrapForward(int *filerow, int *sub) {
 }
 
 /* Byte offset for column x of a screen line. */
-int wrapCx(int filerow, int sub, int x) {
+static int wrapCx(int filerow, int sub, int x) {
 	if (filerow >= E.numrows) return 0;
 
 	erow *row = &E.row[filerow];

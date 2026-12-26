@@ -54,7 +54,7 @@ void editorClampCursor(void) {
 	if (E.cx < 0) E.cx = 0;
 }
 
-void editorMoveCursor(int key) {
+static void editorMoveCursor(int key) {
 	erow *row = (E.cy >= E.numrows) ? NULL : &E.row[E.cy];
 
 	switch (key) {

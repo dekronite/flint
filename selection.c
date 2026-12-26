@@ -14,7 +14,7 @@ void selectionClear(void) {
 	dragging = 0;
 }
 
-int selectionRange(int *sy, int *sx, int *ey, int *ex) {
+static int selectionRange(int *sy, int *sx, int *ey, int *ex) {
 	if (!on) return 0;
 	int y = ay > E.numrows ? E.numrows : ay;
 	int len = y < E.numrows ? E.row[y].size : 0;

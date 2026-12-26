@@ -15,6 +15,7 @@ struct buffer {
 	struct undoState undo;
 };
 
+static const struct buffer emptyBuffer = {.wantrx = -1};
 static struct buffer *bufs;
 static int nbufs, curbuf;
 
@@ -97,9 +98,7 @@ static void append(void) {
 	if (!p) die("realloc");
 	bufs = p;
 
-	struct buffer empty = {0};
-	empty.wantrx = -1;
-	bufs[nbufs] = empty;
+	bufs[nbufs] = emptyBuffer;
 
 	imageHide();
 	selectionClear();
@@ -123,9 +122,7 @@ static void discard(int next) {
 			sizeof(*bufs) * (nbufs - curbuf - 1));
 	nbufs--;
 	if (nbufs == 0) {
-		struct buffer empty = {0};
-		empty.wantrx = -1;
-		bufs[0] = empty;
+		bufs[0] = emptyBuffer;
 		nbufs = 1;
 	}
 	if (next >= nbufs) next = nbufs - 1;
