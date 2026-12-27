@@ -291,6 +291,9 @@ void winDraw(struct abuf *ab) {
 		if (E.image.active) pic = list[i];
 	}
 
+	/* no picture may cover the quick open list */
+	if (quickActive()) pic = NULL;
+
 	char now[sizeof(shown)] = "none";
 	if (pic)
 		snprintf(now, sizeof(now), "%d %d %d %d %d", pic->buf, pic->x, pic->y,

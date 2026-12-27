@@ -3,7 +3,7 @@ import unittest
 
 from harness import EXE, Ed, EditorTest
 
-EXPLORER, OPEN, SAVE, PREV = "\x05", "\x0f", "\x13", "\x10"
+EXPLORER, OPEN, SAVE, PREV = "\x05", "\x0f", "\x13", "\x02"
 
 
 class Folder(EditorTest):

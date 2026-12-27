@@ -158,6 +158,7 @@ static void viewCommand(void) {
 /* Keys that work from the explorer and on images too. */
 static int isBufferKey(int c) {
 	return c == CTRL_KEY('o') || c == CTRL_KEY('n') || c == CTRL_KEY('p') ||
+		   c == CTRL_KEY('b') ||
 		   c == CTRL_KEY('k') || c == CTRL_KEY('w') ||
 		   c == CTRL_KEY('t');
 }
@@ -196,6 +197,7 @@ void editorProcessKeypress(void) {
 		else if (c == CTRL_KEY('w')) windowCommand();
 		else if (c == CTRL_KEY('o')) bufOpenPrompt();
 		else if (c == CTRL_KEY('k')) bufClose();
+		else if (c == CTRL_KEY('p')) quickOpen();
 		else bufCycle(c == CTRL_KEY('n') ? 1 : -1);
 		quit_times = FLINT_QUIT_TIMES;
 		return;

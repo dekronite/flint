@@ -286,9 +286,10 @@ struct helpItem {
 static const struct helpItem helpEditor[] = {
 	{"^S", "Save"},          {"^Q", "Quit"},
 	{"^F", "Find"},          {"^\\", "Replace"},
+	{"^P", "Quick Open"},
 	{"^Z", "Undo"},          {"^Y", "Redo"},
 	{"^E", "Explorer"},      {"^O", "Open"},
-	{"^K", "Close"},         {"^N/^P", "Buffer"},
+	{"^K", "Close"},         {"^N/^B", "Buffer"},
 	{"^W", "Windows"},       {"^T", "View"},
 	{"^Space", "Select"},     /* console only, so it stays last */
 };
@@ -491,7 +492,9 @@ void editorRefreshScreen(void) {
 	editorDrawMessageBar(&ab);
 	editorDrawHelpBar(&ab);
 
-	if (!(E.fm.visible && E.fm.focused) && !E.image.active) {
+	if (quickActive()) {
+		quickDraw(&ab);
+	} else if (!(E.fm.visible && E.fm.focused) && !E.image.active) {
 		int y, x;
 		editorCursorPos(&y, &x);
 		editorMoveTo(&ab, E.yoff + y, E.xoff + x);

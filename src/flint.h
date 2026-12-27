@@ -359,6 +359,11 @@ void editorUpdateAbsPath(void);
 int editorOpen(char *filename);
 void editorSave(void);
 
+/* quickopen.c */
+int quickActive(void);
+void quickDraw(struct abuf *ab);
+void quickOpen(void);
+
 /* row.c */
 int editorRowCxToRx(erow *row, int cx);
 int editorRowRxToCx(erow *row, int rx);

@@ -97,7 +97,8 @@ the same way. A name ending in `/` that is not there is reported, not created.
 | Tab / Shift-Tab | Indent or unindent the selected lines |
 | `Ctrl-E` | Show, focus, or hide the file explorer |
 | `Ctrl-O` | Open a file in a new buffer, or open a folder |
-| `Ctrl-N` / `Ctrl-P` | Next or previous buffer |
+| `Ctrl-N` / `Ctrl-B` | Next or previous buffer |
+| `Ctrl-P` | Quick open a file in the open folder |
 | `Ctrl-K` | Close the buffer (asks if it has unsaved changes) |
 | `Ctrl-W` | Window commands |
 | `Ctrl-T` | View options |
@@ -187,6 +188,10 @@ and view commands.
 Opening a file puts it in its own buffer, or switches to it if it is already
 open. The explorer closes automatically on terminals narrower than 35
 columns.
+
+`Ctrl-P` lists the files under the open folder, leaving out `.git`. Type a few
+letters of a name or path to narrow the list, choose with the arrows, then press
+Enter to open or Esc to close.
 
 With two or more files open, a tab bar appears above the text. The current file
 is highlighted, unsaved ones are marked, and clicking a tab switches to it.
