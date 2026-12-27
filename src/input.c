@@ -288,9 +288,27 @@ void editorProcessKeypress(void) {
 			editorRedo();
 			break;
 
-		case 0x1f:
 		case CTRL_KEY('f'):
 			editorFind();
+			break;
+
+		case 0x1f:          /* Ctrl-/ */
+			editorToggleComment();
+			break;
+
+		case CTRL_KEY('g'):
+			editorGoToLine();
+			break;
+
+		/* ^U and ^D for consoles that send no Alt with the arrows */
+		case ALT_UP:
+		case CTRL_KEY('u'):
+			editorMoveLines(-1);
+			break;
+
+		case ALT_DOWN:
+		case CTRL_KEY('d'):
+			editorMoveLines(1);
 			break;
 
 		case CTRL_KEY('\\'):

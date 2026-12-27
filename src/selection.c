@@ -115,6 +115,28 @@ void selectionIndent(int dir, const char *unit) {
 	undoGroupEnd();
 }
 
+/* The rows that line commands work on: those of the selection, or the
+ * cursor's. A selection ending at the start of a row leaves that row out. */
+void selectionLines(int *sy, int *ey) {
+	int sx, ex;
+	if (!selectionRange(sy, &sx, ey, &ex)) *sy = *ey = E.cy;
+	else if (ex == 0 && *ey > *sy) (*ey)--;
+	if (*ey > E.numrows - 1) *ey = E.numrows - 1;
+}
+
+/* Keeps the cursor and anchor on their text after row y gained (or lost)
+ * delta bytes at column at. */
+void selectionShift(int y, int at, int delta) {
+	if (y == E.cy && E.cx > at) E.cx = E.cx + delta > at ? E.cx + delta : at;
+	if (on && y == ay && ax > at) ax = ax + delta > at ? ax + delta : at;
+}
+
+/* Follows lines that have moved by dir. */
+void selectionMoveRows(int dir) {
+	E.cy += dir;
+	if (on) ay += dir;
+}
+
 int selectionSpan(erow *row, int *from, int *to, int *eol) {
 	int sy, sx, ey, ex;
 	if (!selectionRange(&sy, &sx, &ey, &ex)) return 0;
@@ -174,7 +196,6 @@ int selectionKey(int c) {
 		case CTRL_KEY('y'):
 		case CTRL_KEY('f'):
 		case CTRL_KEY('\\'):
-		case 0x1f:
 			selectionClear();
 			break;
 		default:

@@ -140,6 +140,12 @@ int editorReadKey(void) {
 		}
 		return IGNORED_KEY;
 	}
+	/* some terminals send Alt as a second escape */
+	int alt = 0;
+	if (first == '\x1b') {
+		alt = 1;
+		if (read(STDIN_FILENO, &first, 1) != 1) return IGNORED_KEY;
+	}
 	if (first != '[') return IGNORED_KEY;
 
 	char buf[32];
@@ -171,6 +177,7 @@ int editorReadKey(void) {
 
 	char *semi = strchr(buf, ';');
 	int shift = semi && ((atoi(semi + 1) - 1) & 1);
+	if (semi && ((atoi(semi + 1) - 1) & 2)) alt = 1;
 	int key = IGNORED_KEY;
 
 	switch (final) {
@@ -191,6 +198,8 @@ int editorReadKey(void) {
 				case 200: return PASTE_START;
 			}
 	}
+	if (alt && (key == ARROW_UP || key == ARROW_DOWN))
+		return key == ARROW_UP ? ALT_UP : ALT_DOWN;
 	if (!shift) return key;
 
 	switch (key) {

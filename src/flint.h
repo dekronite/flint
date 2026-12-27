@@ -66,7 +66,9 @@ enum editorKey {
 	SHIFT_PAGE_DOWN,
 	SHIFT_TAB,
 	PASTE_START,
-	MARK_KEY
+	MARK_KEY,
+	ALT_UP,
+	ALT_DOWN
 };
 
 enum editorHighlight {
@@ -398,6 +400,9 @@ void selectionIndent(int dir, const char *unit);
 int selectionSpan(erow *row, int *from, int *to, int *eol);
 int selectionKey(int c);
 int selectionMouse(void);
+void selectionLines(int *sy, int *ey);
+void selectionShift(int y, int at, int delta);
+void selectionMoveRows(int dir);
 void selectionStartDrag(void);
 
 /* clipboard.c */
@@ -405,6 +410,11 @@ void textInsert(const char *s, int len);
 void editorCopy(void);
 void editorCut(void);
 void editorPaste(void);
+
+/* lines.c */
+void editorGoToLine(void);
+void editorToggleComment(void);
+void editorMoveLines(int dir);
 
 /* paste.c */
 void editorBracketedPaste(int keep);

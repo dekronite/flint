@@ -286,7 +286,7 @@ struct helpItem {
 static const struct helpItem helpEditor[] = {
 	{"^S", "Save"},          {"^Q", "Quit"},
 	{"^F", "Find"},          {"^\\", "Replace"},
-	{"^P", "Quick Open"},
+	{"^P", "Quick Open"},    {"^G", "Go to Line"},
 	{"^Z", "Undo"},          {"^Y", "Redo"},
 	{"^E", "Explorer"},      {"^O", "Open"},
 	{"^K", "Close"},         {"^N/^B", "Buffer"},

@@ -85,7 +85,7 @@ the same way. A name ending in `/` that is not there is reported, not created.
 | Key | Action |
 | --- | --- |
 | `Ctrl-S` | Save the current file (asks for a name if it has none, and before overwriting an existing file) |
-| `Ctrl-F` or `Ctrl-/` | Search for text |
+| `Ctrl-F` | Search for text |
 | `Ctrl-Z` | Undo |
 | `Ctrl-Y` | Redo |
 | `Ctrl-\` | Search and replace |
@@ -93,6 +93,10 @@ the same way. A name ending in `/` that is not there is reported, not created.
 | `Ctrl-V` | Paste |
 | `Ctrl-A` | Select everything |
 | `Ctrl-Space` | Start a selection that the arrows extend |
+| `Ctrl-G` | Go to a line, typed as `12` or `12:5` |
+| `Ctrl-/` | Comment or uncomment the line or selection |
+| `Alt-Up` / `Alt-Down` | Move the line or selection up or down |
+| `Ctrl-U` / `Ctrl-D` | The same, for the Linux console and other terminals without Alt |
 | Shift + arrows, Home, End, Page Up/Down | Select text |
 | Tab / Shift-Tab | Indent or unindent the selected lines |
 | `Ctrl-E` | Show, focus, or hide the file explorer |
