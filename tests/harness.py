@@ -21,9 +21,14 @@ class Ed:
                 else:
                     os.environ[key] = value
             os.execv(exe, [exe] + args)
-        self.pump(0.3)
+        # keys typed before raw mode is set are thrown away
+        self.pump(0.3, first=10)
 
-    def pump(self, wait=0.15):
+    def pump(self, wait=0.15, first=0):
+        """Reads output until it has been quiet for wait seconds, allowing a
+        slow machine up to first seconds to start answering."""
+        if first:
+            select.select([self.fd], [], [], first)
         try:
             while select.select([self.fd], [], [], wait)[0]:
                 self.stream.feed(os.read(self.fd, 65536))
@@ -33,7 +38,7 @@ class Ed:
     def send(self, *keys):
         for k in keys:
             os.write(self.fd, k.encode())
-            self.pump()
+            self.pump(first=5)
 
     def text(self):
         return "\n".join(line.rstrip() for line in self.screen.display)
